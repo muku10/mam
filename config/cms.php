@@ -78,6 +78,8 @@ return [
         'objectives' => ['menu' => 'School Objectives', 'label' => 'School Objectives page', 'route' => 'objectives'],
         'admission_rules' => ['menu' => 'Admission Rules', 'label' => 'Admission Rules page', 'route' => 'admission-rules'],
         'app_assistance' => ['menu' => 'App Assistance', 'label' => 'App Assistance page', 'route' => 'app-assistance'],
+        'alumni' => ['menu' => 'Alumni', 'label' => 'Alumni page', 'route' => 'alumni'],
+        'contact_us' => ['menu' => 'Contact Us', 'label' => 'Contact Us page', 'route' => 'contact'],
     ],
 
     'sections' => [
@@ -518,6 +520,59 @@ return [
                 'subtitle' => ['type' => 'text', 'label' => 'Gold sub-heading', 'max' => 160, 'required' => false],
                 'steps' => ['type' => 'lines', 'label' => 'Steps', 'max_lines' => 12, 'max' => 3000, 'rows' => 6, 'help' => 'One step per line; they are numbered automatically. Use **bold** and [link text](https://…).'],
                 'notes' => ['type' => 'paragraphs', 'label' => 'Notes below the steps', 'required' => false, 'max' => 4000, 'rows' => 6, 'help' => 'Leave a blank line between paragraphs. Use **bold** and [link text](https://…).'],
+            ],
+        ],
+
+        /* ---------------- Alumni page (/alumni) ---------------- */
+
+        'alumni_page' => [
+            'label' => 'Alumni page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Alumni page.',
+            'group' => 'alumni',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'alumni_list' => [
+            'label' => 'Alumni page – Alumni',
+            'description' => 'Photo cards with name and achievement, centred in rows of three.',
+            'group' => 'alumni',
+            'fields' => [
+                'people' => [
+                    'type' => 'repeater', 'label' => 'Alumni', 'item_label' => 'Alumnus', 'min' => 1, 'max' => 60,
+                    'fields' => [
+                        'photo' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Portrait or square photo; the face should be in the upper half.'],
+                        'name' => ['type' => 'text', 'label' => 'Name', 'max' => 80],
+                        'text' => ['type' => 'text', 'label' => 'Achievement / now', 'max' => 120, 'required' => false],
+                    ],
+                ],
+            ],
+        ],
+
+        /* ---------------- Contact Us page (/contact) ---------------- */
+
+        'contact_page' => [
+            'label' => 'Contact Us page',
+            'description' => 'Banner, form texts, phone, map link and the automatic reply emailed to visitors. Email and address come from “Contact details”.',
+            'group' => 'contact_us',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'kicker' => ['type' => 'text', 'label' => 'Small heading', 'max' => 60],
+                'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 120],
+                'button' => ['type' => 'text', 'label' => 'Button text', 'max' => 30],
+                'success' => ['type' => 'textarea', 'label' => 'Message shown after sending', 'max' => 300, 'rows' => 2],
+                'phone_display' => ['type' => 'text', 'label' => 'Phone (shown)', 'max' => 40],
+                'phone_href' => ['type' => 'url', 'label' => 'Phone link', 'help' => 'Format: tel:+918283822326'],
+                'map_url' => ['type' => 'url', 'label' => 'Google Maps link', 'help' => 'Opened by the “Open in Google Maps” button.'],
+                'reply_text' => ['type' => 'paragraphs', 'label' => 'Automatic reply email – message', 'max' => 2000, 'help' => 'Emailed to the visitor after "Dear {first name},". Leave a blank line between paragraphs. The reference number, phone, email and address are added automatically.'],
+                'reply_signoff' => ['type' => 'text', 'label' => 'Automatic reply email – signed by', 'max' => 80],
             ],
         ],
 

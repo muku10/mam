@@ -88,6 +88,11 @@ class AppServiceProvider extends ServiceProvider
             ->by((string) $request->ip())
             ->response($tooMany));
 
+        // Public Contact Us form: 5 per hour per IP (50 on a local dev machine, for testing).
+        RateLimiter::for('contact', fn (Request $request) => Limit::perHour($this->app->isLocal() ? 50 : 5)
+            ->by((string) $request->ip())
+            ->response($tooMany));
+
         // Public pages: 60 per minute per IP.
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)
             ->by((string) $request->ip()));

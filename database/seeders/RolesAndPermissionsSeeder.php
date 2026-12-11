@@ -21,17 +21,20 @@ class RolesAndPermissionsSeeder extends Seeder
             'content.view', 'content.update',
             'admins.view', 'admins.create', 'admins.update', 'admins.delete',
             'subscribers.view', 'subscribers.delete',
+            'messages.view', 'messages.delete',
             'audit.view',
         ],
         'editor' => [
             'dashboard.view',
             'content.view', 'content.update',
             'subscribers.view', 'subscribers.delete',
+            'messages.view', 'messages.delete',
         ],
         'viewer' => [
             'dashboard.view',
             'content.view',
             'subscribers.view',
+            'messages.view',
         ],
     ];
 

@@ -71,11 +71,11 @@ On the server, from the project folder: `./deploy.sh install` the first time, th
 ```
 app/
   Actions/{Auth,Admin,Site}/        single-purpose business actions (thin controllers call these)
-  Http/Controllers/Site/            public controllers (HomeController, NewsletterController, RobotsController)
+  Http/Controllers/Site/            public controllers (HomeController, PageController, NewsletterController, ContactController, RobotsController)
   Http/Controllers/Admin/           admin controllers (+ Admin/Auth for sign-in, 2FA, password flows)
   Http/Middleware/                  SecurityHeaders (CSP nonce), ConfigureAdminSession, idle timeout, …
   Http/Requests/{Site,Admin}/       Form Requests (all validation lives here)
-  Policies/                         AdminPolicy, NewsletterSubscriberPolicy, ActivityPolicy
+  Policies/                         AdminPolicy, NewsletterSubscriberPolicy, ContactMessagePolicy, ActivityPolicy
   Services/{Auth,Security}/         2FA, lockout, sessions, device alerts, audit logging, spam guard
 config/site.php                     ALL homepage content (text, links, images)
 config/admin.php                    admin path, timeouts, lockout threshold, seed account
@@ -137,7 +137,7 @@ Simple content pages (About, Our Inspiration, Visionary Leader, Vision & Mission
    ```php
    Route::get('/vision', PageController::class)->name('vision');
    ```
-4. **View**: `resources/views/site/vision.blade.php`. Copy `site/inspiration.blade.php` and reuse the components: `x-site.page-hero` (banner and breadcrumb), `x-site.profile-feature` (photo and text), `x-site.about-history` (text and wide photo), `x-site.feature-card` (gold card), `x-site.quote-box` (cream quote), `x-site.icon-callout` (navy icon card; `size="lg"`, `heading="h2"`), `x-site.split-row` (photo beside text with a blue/gold highlight or bullet `points`; `reverse` flips it, `compact` = 16:9 photo for lists), `x-site.principal-message card` (the homepage principal template as a card, fed its own content), `x-site.document-sections` (numbered text sections with bullet, A-B-C or 1-2-3 lists, for rule/policy pages; pair with `x-site.page-hero short` and `<main class="doc-page">`, see `site/admission-rules.blade.php`), `doc-page doc-page-split` + `doc-copy` (text beside an illustration, see `site/app-assistance.blade.php`), `x-site.app-preview` (CSS-only parent-app phone illustration), and `x-ui.rich-text` / `RichText::inline` for `**bold**` and `[link text](url)` (only safe links: #, /path, https://, mailto:, tel:). Fonts are self-hosted in `resources/fonts` (Poppins; Roboto for document pages).
+4. **View**: `resources/views/site/vision.blade.php`. Copy `site/inspiration.blade.php` and reuse the components: `x-site.page-hero` (banner and breadcrumb), `x-site.profile-feature` (photo and text), `x-site.about-history` (text and wide photo), `x-site.feature-card` (gold card), `x-site.quote-box` (cream quote), `x-site.icon-callout` (navy icon card; `size="lg"`, `heading="h2"`), `x-site.split-row` (photo beside text with a blue/gold highlight or bullet `points`; `reverse` flips it, `compact` = 16:9 photo for lists), `x-site.principal-message card` (the homepage principal template as a card, fed its own content), `x-site.document-sections` (numbered text sections with bullet, A-B-C or 1-2-3 lists, for rule/policy pages; pair with `x-site.page-hero short` and `<main class="doc-page">`, see `site/admission-rules.blade.php`), `doc-page doc-page-split` + `doc-copy` (text beside an illustration, see `site/app-assistance.blade.php`), `x-site.app-preview` (CSS-only parent-app phone illustration), `x-site.person-card` inside `<ul class="people-grid">` (photo cards with name and one line, rows centred for any count; see `site/alumni.blade.php`), and `x-ui.rich-text` / `RichText::inline` for `**bold**` and `[link text](url)` (only safe links: #, /path, https://, mailto:, tel:). Fonts are self-hosted in `resources/fonts` (Poppins; Roboto for document pages).
 5. **Navigation**: replace the matching `#` placeholder in `config/site.php` with the literal path (`/vision`). Config can't call `route()` at cache time.
 6. **Tests**: copy `tests/Feature/Site/InspirationPageTest.php`, and add the new section keys to `CMS_SECTIONS` in `tests/Feature/Admin/SiteContentTest.php`.
 
@@ -216,6 +216,19 @@ Admin → **Site content** edits the public pages without touching code. It's a 
 
 Permissions: super-admin and editor can edit; viewer can only look. Every save, show/hide and reset is written to the audit log.
 
+### Contact Us form and emails
+
+`/contact` posts to `ContactController` → `SendContactMessage`. Each message is stored (Admin → **Messages**, with an unread count; delete needs the password and is audited) and two emails go out automatically right after the visitor's page loads (`defer()` → `App\Jobs\SendContactEmails`, no queue worker needed; a failed send is logged and never shown to the visitor):
+
+1. **To the school office** (`CONTACT_ADMIN_EMAIL` in `.env`) with the full message. Reply-To is the visitor, so pressing Reply in the mail app answers them; the admin page also has **Reply by email**.
+2. **Automatic reply to the visitor** (the Email field): thank-you message, reference number, received time (India time, `SITE_DISPLAY_TIMEZONE`), the school's phone, email and address, and a website button. Replies to it go to the school email. The message paragraphs and the signature are editable under Site content → Contact Us. It repeats only the first name, never the subject or message, because anyone can type any address into the form. At most 2 per address per hour.
+
+Both are branded HTML emails with a plain-text version: `resources/views/mail/layout.blade.php` (navy header, embedded crest from `public/images/mail/crest.png`, inline styles only) and `resources/views/mail/contact/*.blade.php`, sent by `App\Mail\ContactReceipt` and `App\Mail\ContactOfficeNotice`.
+
+Emails need a real mailer: set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` in `.env` (for Gmail: smtp.gmail.com, port 587, and an App Password), (other alerts still use `php artisan queue:work`). With `MAIL_MAILER=log` they are only written to `storage/logs/laravel.log`.
+
+The design's embedded Google Map was replaced by an **Open in Google Maps** button: an embed loads Google's scripts and cookies for every visitor, which the CSP (no third-party content) does not allow.
+
 How it works: `config/site.php` holds the defaults and `config/cms.php` is the schema of what is editable. The admin form, validation and saving are all generated from the schema. Saved sections live in the `site_sections` table and are merged over the defaults by `App\Services\Cms\SiteContent`, cached until the next save. All text is escaped on output. Links accept only `#`, `#anchor`, `/path`, `http(s)://`, `mailto:` and `tel:`.
 
 **Making a new field editable:** output it in the Blade component from `$site[...]`, add its default to `config/site.php`, then add one line to that section's `fields` in `config/cms.php` (the field types are listed at the top of that file). No migration is needed.
@@ -230,7 +243,7 @@ How it works: `config/site.php` holds the defaults and `config/cms.php` is the s
 | Admin auth | `admin` guard only (framework `web` guard removed), password → TOTP (forced enrolment) → forced password change |
 | 2FA | Encrypted secret, replay-protected TOTP, 8 single-use HMAC-hashed recovery codes |
 | Passwords | Argon2id; min 12, mixed case, number, symbol, HIBP `uncompromised()`, last 5 blocked |
-| Brute force | Rate limits (login 5/min email+IP, 2FA 5/min, newsletter 5/h, public 60/min, admin 120/min); lockout after 10 failures + email |
+| Brute force | Rate limits (login 5/min email+IP, 2FA 5/min, newsletter 5/h, contact 5/h + 2 auto-replies/h per address, public 60/min, admin 120/min); lockout after 10 failures + email |
 | Sessions | DB driver, encrypted; regenerate on login, invalidate on logout; 30 min idle timeout; separate admin cookie (SameSite=Strict, path-scoped); sessions list and revoke |
 | Re-auth | Password confirmation (15 min) before delete, role/email change, 2FA changes, recovery codes, session revocation |
 | HTTP | Nonce CSP (no unsafe-inline), HSTS, nosniff, XFO DENY, Referrer-Policy, Permissions-Policy, COOP/CORP |

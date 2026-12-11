@@ -56,7 +56,7 @@ document.querySelectorAll('main > section:not(:first-child), footer').forEach((s
 // Homepage cards only: inner pages use <article> for plain text columns,
 // which must not lift or cast a shadow on hover.
 document.querySelectorAll('article').forEach((card, index) => {
-    if (card.closest('.inner-content')) return;
+    if (card.closest('.inner-content, .doc-page')) return;
     card.classList.add('interactive-card');
     if (!card.classList.contains('reveal')) card.classList.add('reveal');
     // CSSOM assignment (not a style attribute), permitted by the strict CSP.

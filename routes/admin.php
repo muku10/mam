@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController;
@@ -84,6 +85,11 @@ Route::middleware(['auth:admin', 'admin.idle', 'admin.valid'])->group(function (
         // Media library: view every image, delete uploads.
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::delete('media/{file}', [MediaController::class, 'destroy'])->middleware('admin.confirm')->where('file', '[A-Za-z0-9_-]{1,100}\.(jpe?g|png|webp)')->name('media.destroy');
+
+        // Contact Us messages inbox
+        Route::get('messages', [ContactMessageController::class, 'index'])->name('messages.index');
+        Route::get('messages/{message}', [ContactMessageController::class, 'show'])->whereNumber('message')->name('messages.show');
+        Route::delete('messages/{message}', [ContactMessageController::class, 'destroy'])->middleware('admin.confirm')->whereNumber('message')->name('messages.destroy');
 
         // Newsletter subscribers inbox
         Route::get('subscribers', [NewsletterSubscriberController::class, 'index'])->name('subscribers.index');

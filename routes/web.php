@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\PageController;
@@ -25,9 +26,15 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('/school-objectives', PageController::class)->name('objectives');
     Route::get('/admission-rules', PageController::class)->name('admission-rules');
     Route::get('/app-assistance', PageController::class)->name('app-assistance');
+    Route::get('/alumni', PageController::class)->name('alumni');
+    Route::get('/contact', PageController::class)->name('contact');
     Route::get('/robots.txt', RobotsController::class)->name('robots');
 });
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])
     ->middleware('throttle:newsletter')
     ->name('newsletter.subscribe');
+
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('contact.send');

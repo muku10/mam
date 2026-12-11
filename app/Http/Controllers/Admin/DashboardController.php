@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -26,6 +27,10 @@ class DashboardController extends Controller
         if ($admin->can('viewAny', NewsletterSubscriber::class)) {
             $stats[] = ['label' => 'Newsletter subscribers', 'value' => NewsletterSubscriber::query()->count(), 'hint' => 'All time'];
             $stats[] = ['label' => 'New this week', 'value' => NewsletterSubscriber::query()->where('created_at', '>=', now()->subWeek())->count(), 'hint' => 'Last 7 days'];
+        }
+
+        if ($admin->can('viewAny', ContactMessage::class)) {
+            $stats[] = ['label' => 'Unread messages', 'value' => ContactMessage::query()->whereNull('read_at')->count(), 'hint' => ContactMessage::query()->count().' in total'];
         }
 
         if ($admin->can('viewAny', Admin::class)) {

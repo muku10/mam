@@ -70,8 +70,8 @@ return [
             ['label' => 'Our Syllabus', 'url' => '/school-objectives#syllabus'],
             ['label' => 'Admission Rules', 'url' => '/admission-rules'],
             ['label' => 'App Assistance', 'url' => '/app-assistance'],
-            ['label' => 'Alumni', 'url' => '#'],
-            ['label' => 'Contact Us', 'url' => '#'],
+            ['label' => 'Alumni', 'url' => '/alumni'],
+            ['label' => 'Contact Us', 'url' => '/contact'],
         ],
         'main' => [
             ['label' => 'Admissions', 'url' => '#admission'],
@@ -462,6 +462,54 @@ return [
         ],
     ],
 
+    /*
+    |----------------------------------------------------------------------
+    | Alumni page (/alumni)
+    |----------------------------------------------------------------------
+    */
+    'alumni_page' => [
+        'title' => 'Alumni',
+        'meta_description' => 'Former students of Max Arthur Macauliffe Public School and where they are now.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+    ],
+
+    'alumni_list' => [
+        // Sample photos from the design; replace them in the admin.
+        'people' => [
+            ['photo' => 'images/site/birthday-manveer-singh.png', 'name' => 'Mehranjit Singh', 'text' => 'Final year MBBS, AIIMS Bathinda'],
+            ['photo' => 'images/site/birthday-arshdeep-singh.png', 'name' => 'Sajfot Kaur', 'text' => 'Final year MBBS, AIIMS Bathinda'],
+            ['photo' => 'images/site/birthday-harpreet-singh.png', 'name' => 'Ritesh Singh', 'text' => 'Final year B.Tech, NIT Jalandhar'],
+            ['photo' => 'images/site/birthday-arshdeep-singh.png', 'name' => 'Navkiran Kaur', 'text' => 'MBBS, PIMS Jalandhar'],
+        ],
+    ],
+
+    /*
+    |----------------------------------------------------------------------
+    | Contact Us page (/contact)
+    |----------------------------------------------------------------------
+    | Email and address come from the site-wide "contact" details.
+    */
+    'contact_page' => [
+        'title' => 'Contact Us',
+        'meta_description' => 'Contact Max Arthur Macauliffe Public School, Samrala: phone, email, address and an enquiry form.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+        'kicker' => 'Get in Touch',
+        'heading' => 'Don’t Hesitate To Contact Us',
+        'button' => 'Send us',
+        'success' => 'Thank you. Your message has been sent, and a confirmation is on its way to your email.',
+        'phone_display' => '+918283822326',
+        'phone_href' => 'tel:+918283822326',
+        'map_url' => 'https://www.google.com/maps/search/?api=1&query=Max+Arthur+Macauliffe+Public+School+Samrala',
+        // Automatic reply emailed to the visitor (after "Dear {first name},").
+        'reply_text' => [
+            'Thank you for contacting Max Arthur Macauliffe Public School. This email confirms that your message has reached our school office.',
+            'A member of our team will read it carefully and reply to this email address as soon as possible, usually within two working days. For admission enquiries, our office will also share the next steps for registration.',
+        ],
+        'reply_signoff' => 'The School Office',
+    ],
+
     'footer' => [
         'columns' => [
             [
@@ -497,5 +545,12 @@ return [
 
     // Optional address that receives a queued email for each new subscriber.
     'newsletter_notify_email' => env('NEWSLETTER_NOTIFY_EMAIL'),
+
+    // School office address that receives each Contact Us message (Reply-To is
+    // set to the visitor, so "Reply" in the mail app answers them directly).
+    'contact_admin_email' => env('CONTACT_ADMIN_EMAIL'),
+
+    // Times shown to visitors (e.g. in the Contact Us receipt). Data stays in UTC.
+    'display_timezone' => env('SITE_DISPLAY_TIMEZONE', 'Asia/Kolkata'),
 
 ];

@@ -1,2 +1,14 @@
-@props(['name', 'role', 'photo'])
-<article {{ $attributes->merge(['class' => 'border border-black/5 p-7 shadow-md']) }}><img src="{{ asset($photo) }}" alt="{{ $name }}" class="mx-auto size-20 rounded-full object-cover" loading="lazy" /><h3 class="mt-5 font-['Poppins:Medium']">{{ $name }}</h3><p class="mt-1 text-xs text-black/50">{{ $role }}</p></article>
+{{--
+  Photo card with a name and one short line (Alumni; reusable for staff,
+  toppers, …). Use inside <ul class="people-grid">. Static: no hover effect.
+--}}
+@props(['photo', 'name', 'text' => ''])
+<li {{ $attributes->merge(['class' => 'person-card']) }}>
+  <img src="{{ asset($photo) }}" alt="{{ $name }}" loading="lazy" decoding="async" />
+  <div class="person-card-copy">
+    <h2>{{ $name }}</h2>
+    @if ($text !== '')
+      <p>{{ $text }}</p>
+    @endif
+  </div>
+</li>
