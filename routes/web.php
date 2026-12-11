@@ -24,6 +24,7 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('/principal-message', PageController::class)->name('principal');
     Route::get('/school-objectives', PageController::class)->name('objectives');
     Route::get('/admission-rules', PageController::class)->name('admission-rules');
+    Route::get('/app-assistance', PageController::class)->name('app-assistance');
     Route::get('/robots.txt', RobotsController::class)->name('robots');
 });
 

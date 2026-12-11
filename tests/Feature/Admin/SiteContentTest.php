@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 
 /** Must match config/cms.php (checked by the first test below). */
-const CMS_SECTIONS = ['hero', 'about', 'academics', 'campus', 'news', 'principal', 'birthdays', 'gallery', 'admission', 'about_page', 'about_history', 'about_education', 'inspiration_page', 'inspiration_profile', 'leader_page', 'leader_profile', 'leader_prayer', 'vision_page', 'vision_statement', 'mission_statement', 'principal_page', 'principal_page_message', 'objectives_page', 'objectives_list', 'objectives_curriculum', 'objectives_syllabus', 'admission_rules_page', 'admission_rules', 'topbar', 'navigation', 'contact', 'social', 'footer', 'seo'];
+const CMS_SECTIONS = ['hero', 'about', 'academics', 'campus', 'news', 'principal', 'birthdays', 'gallery', 'admission', 'about_page', 'about_history', 'about_education', 'inspiration_page', 'inspiration_profile', 'leader_page', 'leader_profile', 'leader_prayer', 'vision_page', 'vision_statement', 'mission_statement', 'principal_page', 'principal_page_message', 'objectives_page', 'objectives_list', 'objectives_curriculum', 'objectives_syllabus', 'admission_rules_page', 'admission_rules', 'app_assistance_page', 'app_assistance_guide', 'topbar', 'navigation', 'contact', 'social', 'footer', 'seo'];
 
 it('covers every CMS section in the dataset', function (): void {
     expect(array_keys(config('cms.sections')))->toBe(CMS_SECTIONS);

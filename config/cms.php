@@ -77,6 +77,7 @@ return [
         'principal' => ['menu' => 'Principal Message', 'label' => 'Principal Message page', 'route' => 'principal'],
         'objectives' => ['menu' => 'School Objectives', 'label' => 'School Objectives page', 'route' => 'objectives'],
         'admission_rules' => ['menu' => 'Admission Rules', 'label' => 'Admission Rules page', 'route' => 'admission-rules'],
+        'app_assistance' => ['menu' => 'App Assistance', 'label' => 'App Assistance page', 'route' => 'app-assistance'],
     ],
 
     'sections' => [
@@ -491,6 +492,32 @@ return [
                         'points' => ['type' => 'lines', 'label' => 'List items', 'required' => false, 'max_lines' => 25, 'max' => 5000, 'rows' => 6, 'help' => 'Optional. One item per line.'],
                     ],
                 ],
+            ],
+        ],
+
+        /* ---------------- App Assistance page (/app-assistance) ---------------- */
+
+        'app_assistance_page' => [
+            'label' => 'App Assistance page – banner & SEO',
+            'description' => 'Banner image and title at the top of the App Assistance page.',
+            'group' => 'app_assistance',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'app_assistance_guide' => [
+            'label' => 'App Assistance page – Login guide',
+            'description' => 'Heading, numbered login steps and notes, shown beside the phone illustration.',
+            'group' => 'app_assistance',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 120],
+                'subtitle' => ['type' => 'text', 'label' => 'Gold sub-heading', 'max' => 160, 'required' => false],
+                'steps' => ['type' => 'lines', 'label' => 'Steps', 'max_lines' => 12, 'max' => 3000, 'rows' => 6, 'help' => 'One step per line; they are numbered automatically. Use **bold** and [link text](https://…).'],
+                'notes' => ['type' => 'paragraphs', 'label' => 'Notes below the steps', 'required' => false, 'max' => 4000, 'rows' => 6, 'help' => 'Leave a blank line between paragraphs. Use **bold** and [link text](https://…).'],
             ],
         ],
 

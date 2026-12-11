@@ -69,7 +69,7 @@ return [
             ['label' => 'School Objectives', 'url' => '/school-objectives'],
             ['label' => 'Our Syllabus', 'url' => '/school-objectives#syllabus'],
             ['label' => 'Admission Rules', 'url' => '/admission-rules'],
-            ['label' => 'App Assistance', 'url' => '#'],
+            ['label' => 'App Assistance', 'url' => '/app-assistance'],
             ['label' => 'Alumni', 'url' => '#'],
             ['label' => 'Contact Us', 'url' => '#'],
         ],
@@ -433,6 +433,35 @@ return [
         ],
     ],
 
+    /*
+    |----------------------------------------------------------------------
+    | App Assistance page (/app-assistance)
+    |----------------------------------------------------------------------
+    */
+    'app_assistance_page' => [
+        'title' => 'App Assistance',
+        'meta_description' => 'How parents of Max Arthur Macauliffe Public School log in to the SchoolDeeds parent app.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+    ],
+
+    'app_assistance_guide' => [
+        'title' => 'SCHOOLDEEDS ON PARENT APP',
+        'subtitle' => 'How to LOG IN SCHOOLDEEDS PARENT APP?',
+        'steps' => [
+            'Go to the Google Play Store or Apple App Store and search for “SchoolDeeds”.',
+            'Install and open the [Mobile App](#).',
+            'Enter your Registered Mobile No. and Click on Submit Button.',
+            'You should receive an OTP on your registered mobile number via SMS.',
+            'Once you receive the OTP enter it in the provided field and Click on Submit Button. So now you can Access the App.',
+        ],
+        'notes' => [
+            '**Note :** This process is a one-time procedure.',
+            'Once logged in, you are welcomed with various Features & information relating to Attendance, Homework, Gallery, News Board, Circulars, Datesheet, Fee details etc that are self Explanatory. Wish you to go through every links that are provided and explore more.',
+            '**NOTE* :** Kindly update your [Mobile Apps](#) time to time to avoid difficulties during usage.',
+        ],
+    ],
+
     'footer' => [
         'columns' => [
             [
@@ -442,7 +471,7 @@ return [
                     ['label' => 'Fee Structure 2025-26', 'url' => '#'],
                     ['label' => 'Book List 2025-26', 'url' => '#'],
                     ['label' => 'Admission Rules', 'url' => '/admission-rules'],
-                    ['label' => 'App Assistance', 'url' => '#'],
+                    ['label' => 'App Assistance', 'url' => '/app-assistance'],
                 ],
             ],
             [
