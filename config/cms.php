@@ -1,0 +1,592 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Homepage CMS schema
+|--------------------------------------------------------------------------
+|
+| Describes which parts of config/site.php can be edited in the admin panel
+| (Admin → Site content). Each section key matches a top-level key of
+| config/site.php; the values in site.php are the defaults, and anything
+| saved in the admin is stored in the site_sections table and overrides
+| them. "Reset to default" deletes the stored copy.
+|
+| The admin form, the validation rules and the save logic are all generated
+| from this file, so adding an editable field is a one-line change here
+| (the Blade component must of course output it).
+|
+| Field types
+|   text        single line                     options: max (default 255)
+|   textarea    multi-line plain text            options: max (default 2000), rows
+|   lines       one line per row (<br> / bullets) options: max_lines (default 4), max (default 500)
+|   paragraphs  blank line between paragraphs    options: max (default 6000)
+|   url         #anchor, /path, https://, mailto:, tel:
+|   email
+|   select      options: [value => label]
+|   image       upload (JPG / PNG / WebP, re-encoded) or keep the current one
+|   group       nested fields                    options: fields
+|   repeater    list of rows                     options: fields, min, max, item_label
+|
+| Any field accepts: label, help, required (default true).
+| Sections accept: label, description, group (a key of 'pages' below, or
+| global), toggleable.
+|
+*/
+
+$cta = static fn (string $label = 'Button'): array => [
+    'type' => 'group',
+    'label' => $label,
+    'fields' => [
+        'label' => ['type' => 'text', 'label' => 'Button text', 'max' => 60],
+        'url' => ['type' => 'url', 'label' => 'Button link'],
+    ],
+];
+
+$link = [
+    'label' => ['type' => 'text', 'label' => 'Text', 'max' => 80],
+    'url' => ['type' => 'url', 'label' => 'Link'],
+];
+
+$heading = [
+    'eyebrow' => ['type' => 'text', 'label' => 'Small label above the title', 'max' => 80],
+    'title' => ['type' => 'lines', 'label' => 'Title', 'help' => 'Each line is shown on its own line.', 'max_lines' => 3],
+    'text' => ['type' => 'textarea', 'label' => 'Intro text', 'max' => 600, 'rows' => 3],
+];
+
+return [
+
+    // Uploaded images: public disk folder, longest side after resizing, max upload size (KB).
+    'uploads' => [
+        'directory' => 'cms',
+        'max_dimension' => 2400,
+        'max_kilobytes' => 8192,
+    ],
+
+    /*
+    | Public pages, in the order the admin lists them (also the "Site content"
+    | sub-menu). Each section's "group" names one of these; anything else is
+    | listed under "Header & footer" (site-wide). menu = sidebar label,
+    | label = page heading, route = public page for the "View page" buttons.
+    */
+    'pages' => [
+        'page' => ['menu' => 'Homepage', 'label' => 'Homepage', 'route' => 'home'],
+        'about' => ['menu' => 'About School', 'label' => 'About School page', 'route' => 'about'],
+        'inspiration' => ['menu' => 'Our Inspiration', 'label' => 'Our Inspiration page', 'route' => 'inspiration'],
+        'leader' => ['menu' => 'Visionary Leader', 'label' => 'Our Visionary Leader page', 'route' => 'leader'],
+        'vision' => ['menu' => 'Vision & Mission', 'label' => 'Our Vision & Mission page', 'route' => 'vision'],
+        'principal' => ['menu' => 'Principal Message', 'label' => 'Principal Message page', 'route' => 'principal'],
+        'objectives' => ['menu' => 'School Objectives', 'label' => 'School Objectives page', 'route' => 'objectives'],
+        'admission_rules' => ['menu' => 'Admission Rules', 'label' => 'Admission Rules page', 'route' => 'admission-rules'],
+    ],
+
+    'sections' => [
+
+        /* ---------------- Homepage sections (in page order) ---------------- */
+
+        'hero' => [
+            'label' => 'Hero banner',
+            'description' => 'Large image, headline and button at the top of the page.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Background image', 'help' => 'Landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'title' => ['type' => 'lines', 'label' => 'Headline', 'max_lines' => 3],
+                'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 400, 'rows' => 3],
+                'crest_alt' => ['type' => 'text', 'label' => 'Crest description (alt text)', 'max' => 160],
+                'cta' => $cta(),
+            ],
+        ],
+
+        'about' => [
+            'label' => 'Welcome / about',
+            'description' => 'Image with the “Welcome to…” introduction.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Image'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'title_prefix' => ['type' => 'text', 'label' => 'Title – first part', 'max' => 60],
+                'title_highlight' => ['type' => 'lines', 'label' => 'Title – highlighted (gold) part', 'max_lines' => 3],
+                'title_suffix' => ['type' => 'text', 'label' => 'Title – last part', 'max' => 60, 'required' => false],
+                'lead' => ['type' => 'textarea', 'label' => 'Lead paragraph', 'max' => 800, 'rows' => 3],
+                'text' => ['type' => 'textarea', 'label' => 'Paragraph', 'max' => 1200, 'rows' => 4],
+                'cta' => $cta(),
+            ],
+        ],
+
+        'academics' => [
+            'label' => 'Academic journey',
+            'description' => 'Heading and the numbered learning stages.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => $heading + [
+                'cta' => $cta(),
+                'stages' => [
+                    'type' => 'repeater', 'label' => 'Stages', 'item_label' => 'Stage', 'min' => 1, 'max' => 8,
+                    'fields' => [
+                        'number' => ['type' => 'text', 'label' => 'Number', 'max' => 10],
+                        'title' => ['type' => 'text', 'label' => 'Title', 'max' => 80],
+                        'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 400, 'rows' => 2],
+                        'url' => ['type' => 'url', 'label' => '“Learn more” link'],
+                    ],
+                ],
+            ],
+        ],
+
+        'campus' => [
+            'label' => 'Campus life',
+            'description' => 'Dark section with the list of principles and a photo.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => $heading + [
+                'image' => ['type' => 'image', 'label' => 'Image'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'cta' => $cta(),
+                'principles' => [
+                    'type' => 'repeater', 'label' => 'Principles', 'item_label' => 'Principle', 'min' => 0, 'max' => 8,
+                    'fields' => [
+                        'title' => ['type' => 'text', 'label' => 'Title', 'max' => 80],
+                        'text' => ['type' => 'text', 'label' => 'Text', 'max' => 200],
+                    ],
+                ],
+            ],
+        ],
+
+        'news' => [
+            'label' => 'News & notices',
+            'description' => '“Latest from M.A.M.” cards.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => $heading + [
+                'cta' => $cta(),
+                'items' => [
+                    'type' => 'repeater', 'label' => 'News items', 'item_label' => 'News item', 'min' => 0, 'max' => 12,
+                    'fields' => [
+                        'icon' => ['type' => 'image', 'label' => 'Icon / image', 'help' => 'Square image, shown small.'],
+                        'category' => ['type' => 'text', 'label' => 'Category', 'max' => 40],
+                        'title' => ['type' => 'textarea', 'label' => 'Headline', 'max' => 200, 'rows' => 2],
+                        'date' => ['type' => 'text', 'label' => 'Date', 'help' => 'Shown as written, e.g. “18 Apr”.', 'max' => 30],
+                        'url' => ['type' => 'url', 'label' => '“Learn more” link'],
+                    ],
+                ],
+            ],
+        ],
+
+        'principal' => [
+            'label' => 'Principal’s message',
+            'description' => 'Photo and short message from the principal on the homepage.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Photo'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+                'kicker' => ['type' => 'text', 'label' => 'Small label above the title', 'max' => 120],
+                'title' => ['type' => 'lines', 'label' => 'Title', 'max_lines' => 3],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Message', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 12],
+            ],
+        ],
+
+        'birthdays' => [
+            'label' => 'Birthdays',
+            'description' => 'Students and staff celebrating today.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => $heading + [
+                'people' => [
+                    'type' => 'repeater', 'label' => 'People', 'item_label' => 'Person', 'min' => 0, 'max' => 24,
+                    'fields' => [
+                        'name' => ['type' => 'text', 'label' => 'Name', 'max' => 80],
+                        'role' => ['type' => 'text', 'label' => 'Role', 'help' => 'e.g. Student, Staff, Class 5-A.', 'max' => 60],
+                        'photo' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Square photo; shown as a circle.'],
+                    ],
+                ],
+            ],
+        ],
+
+        'gallery' => [
+            'label' => 'Gallery',
+            'description' => 'Row of photos.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => $heading + [
+                'cta' => $cta(),
+                'images' => [
+                    'type' => 'repeater', 'label' => 'Photos', 'item_label' => 'Photo', 'min' => 0, 'max' => 24,
+                    'fields' => [
+                        'src' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Portrait photos fit the design best.'],
+                        'alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+                    ],
+                ],
+            ],
+        ],
+
+        'admission' => [
+            'label' => 'Admission banner',
+            'description' => 'Full-width call to action near the bottom.',
+            'group' => 'page',
+            'toggleable' => true,
+            'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Background image'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'title' => ['type' => 'lines', 'label' => 'Title', 'max_lines' => 3],
+                'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 400, 'rows' => 3],
+                'cta' => $cta(),
+            ],
+        ],
+
+        /* ---------------- About page (/about) ---------------- */
+
+        'about_page' => [
+            'label' => 'About page – banner & SEO',
+            'description' => 'Banner image and title at the top of the About page.',
+            'group' => 'about',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'about_history' => [
+            'label' => 'About page – History',
+            'description' => 'History text and the wide photo below it.',
+            'group' => 'about',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Text', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 14],
+                'image' => ['type' => 'image', 'label' => 'Wide photo'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'about_education' => [
+            'label' => 'About page – Education system',
+            'description' => 'Gold card at the bottom of the About page.',
+            'group' => 'about',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Text', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 8],
+                'icon' => ['type' => 'image', 'label' => 'Decorative icon', 'help' => 'Shown faded on the right. Transparent PNG works best.'],
+            ],
+        ],
+
+        /* ---------------- Our Inspiration page (/inspiration) ---------------- */
+
+        'inspiration_page' => [
+            'label' => 'Inspiration page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Our Inspiration page.',
+            'group' => 'inspiration',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'inspiration_profile' => [
+            'label' => 'Inspiration page – Portrait & story',
+            'description' => 'Portrait on the left, heading and text on the right.',
+            'group' => 'inspiration',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Text', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 12],
+                'image' => ['type' => 'image', 'label' => 'Portrait', 'help' => 'Upright (portrait) photo works best.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Portrait description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        /* ---------------- Our Visionary Leader page (/visionary-leader) ---------------- */
+
+        'leader_page' => [
+            'label' => 'Leader page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Our Visionary Leader page.',
+            'group' => 'leader',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'leader_profile' => [
+            'label' => 'Leader page – Photo & message',
+            'description' => 'Photo with name card on the left; greeting, quote and message on the right.',
+            'group' => 'leader',
+            'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Upright (portrait) photo works best.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+                'name' => ['type' => 'text', 'label' => 'Name (gold card under the photo)', 'max' => 80],
+                'dates' => ['type' => 'text', 'label' => 'Dates / subtitle', 'max' => 80, 'required' => false],
+                'title' => ['type' => 'text', 'label' => 'Greeting heading', 'max' => 120],
+                'intro' => ['type' => 'paragraphs', 'label' => 'Text above the quote', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 3, 'required' => false],
+                'quote' => ['type' => 'textarea', 'label' => 'Quote (cream box)', 'max' => 600, 'rows' => 3, 'required' => false, 'help' => 'Leave empty to hide the quote box.'],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Text below the quote', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 10],
+            ],
+        ],
+
+        'leader_prayer' => [
+            'label' => 'Leader page – Prayer card',
+            'description' => 'Navy card at the end of the message.',
+            'group' => 'leader',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 600, 'rows' => 3],
+                'icon' => ['type' => 'image', 'label' => 'Icon', 'help' => 'Transparent PNG works best.'],
+            ],
+        ],
+
+        /* ---------------- Our Vision & Mission page (/vision-mission) ---------------- */
+
+        'vision_page' => [
+            'label' => 'Vision page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Our Vision & Mission page.',
+            'group' => 'vision',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'vision_statement' => [
+            'label' => 'Vision page – Vision',
+            'description' => 'Photo on the left, vision text with a blue highlight on the right.',
+            'group' => 'vision',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'highlight' => ['type' => 'textarea', 'label' => 'Highlighted statement (coloured box)', 'max' => 400, 'rows' => 2, 'required' => false, 'help' => 'Leave empty to hide the box.'],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Text', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 8],
+                'image' => ['type' => 'image', 'label' => 'Photo (left)'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'mission_statement' => [
+            'label' => 'Vision page – Mission',
+            'description' => 'Mission text with a gold highlight on the left, photo on the right.',
+            'group' => 'vision',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'highlight' => ['type' => 'textarea', 'label' => 'Highlighted statement (coloured box)', 'max' => 400, 'rows' => 2, 'required' => false, 'help' => 'Leave empty to hide the box.'],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Text', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 8],
+                'image' => ['type' => 'image', 'label' => 'Photo (right)'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        /* ---------------- Principal Message page (/principal-message) ---------------- */
+
+        'principal_page' => [
+            'label' => 'Principal page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Principal Message page.',
+            'group' => 'principal',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'principal_page_message' => [
+            'label' => 'Principal page – Message',
+            'description' => 'Full message on the Principal Message page (same layout as the homepage block, separate text).',
+            'group' => 'principal',
+            'fields' => [
+                'image' => ['type' => 'image', 'label' => 'Photo'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+                'kicker' => ['type' => 'text', 'label' => 'Small label above the title', 'max' => 120],
+                'title' => ['type' => 'lines', 'label' => 'Title', 'max_lines' => 3],
+                'paragraphs' => ['type' => 'paragraphs', 'label' => 'Message', 'help' => 'Leave an empty line between paragraphs. Wrap words in **double asterisks** to make them bold.', 'rows' => 14],
+            ],
+        ],
+
+        /* ---------------- School Objectives page (/school-objectives) ---------------- */
+
+        'objectives_page' => [
+            'label' => 'Objectives page – banner & SEO',
+            'description' => 'Banner image and title at the top of the School Objectives page.',
+            'group' => 'objectives',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'objectives_list' => [
+            'label' => 'Objectives page – Objectives',
+            'description' => 'Photo on the left, bullet list of objectives on the right.',
+            'group' => 'objectives',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'points' => ['type' => 'lines', 'label' => 'Objectives', 'help' => 'One point per line.', 'max_lines' => 12, 'max' => 2000, 'rows' => 8],
+                'image' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Landscape photo; shown at 16:9.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'objectives_curriculum' => [
+            'label' => 'Objectives page – Curriculum card',
+            'description' => 'Navy card with an icon between the two lists.',
+            'group' => 'objectives',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 800, 'rows' => 3],
+                'icon' => ['type' => 'image', 'label' => 'Icon', 'help' => 'Transparent PNG works best.'],
+            ],
+        ],
+
+        'objectives_syllabus' => [
+            'label' => 'Objectives page – Syllabus',
+            'description' => 'Bullet list on the left, photo on the right. The menu’s “Our Syllabus” links here.',
+            'group' => 'objectives',
+            'toggleable' => true,
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 80],
+                'points' => ['type' => 'lines', 'label' => 'Syllabus points', 'help' => 'One point per line.', 'max_lines' => 12, 'max' => 2000, 'rows' => 8],
+                'image' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Landscape photo; shown at 16:9.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        /* ---------------- Admission Rules page (/admission-rules) ---------------- */
+
+        'admission_rules_page' => [
+            'label' => 'Admission Rules page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Admission Rules page.',
+            'group' => 'admission_rules',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'admission_rules' => [
+            'label' => 'Admission Rules page – Rules',
+            'description' => 'Numbered sections, each with text and/or a list. Numbers follow the order.',
+            'group' => 'admission_rules',
+            'fields' => [
+                'sections' => [
+                    'type' => 'repeater', 'label' => 'Sections', 'item_label' => 'Section', 'min' => 1, 'max' => 15,
+                    'fields' => [
+                        'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 120, 'help' => 'The number is added automatically.'],
+                        'text' => ['type' => 'paragraphs', 'label' => 'Text', 'required' => false, 'max' => 4000, 'rows' => 4, 'help' => 'Optional. Leave a blank line between paragraphs. **bold** is supported.'],
+                        'list_style' => ['type' => 'select', 'label' => 'List style', 'options' => ['bullets' => '• Bullets', 'letters' => 'A. B. C. Letters', 'numbers' => '1. 2. 3. Numbers']],
+                        'points' => ['type' => 'lines', 'label' => 'List items', 'required' => false, 'max_lines' => 25, 'max' => 5000, 'rows' => 6, 'help' => 'Optional. One item per line.'],
+                    ],
+                ],
+            ],
+        ],
+
+        /* ---------------- Site-wide content ---------------- */
+
+        'topbar' => [
+            'label' => 'Top bar',
+            'description' => 'Thin bar above the header.',
+            'group' => 'global',
+            'fields' => [
+                'tagline' => ['type' => 'text', 'label' => 'Tagline', 'max' => 120],
+                'links' => ['type' => 'repeater', 'label' => 'Links', 'item_label' => 'Link', 'min' => 0, 'max' => 8, 'fields' => $link],
+                'erp_url' => ['type' => 'url', 'label' => '“School ERP” link'],
+            ],
+        ],
+
+        'navigation' => [
+            'label' => 'Navigation menu',
+            'description' => 'Header menu, “School” dropdown and mobile menu.',
+            'group' => 'global',
+            'fields' => [
+                'school_menu' => ['type' => 'repeater', 'label' => '“School” dropdown (also the mobile menu)', 'item_label' => 'Link', 'min' => 0, 'max' => 20, 'fields' => $link],
+                'main' => ['type' => 'repeater', 'label' => 'Main menu', 'item_label' => 'Link', 'min' => 0, 'max' => 8, 'fields' => $link],
+                'cta' => $cta('Header button'),
+                'mobile_cta' => $cta('Mobile menu button'),
+            ],
+        ],
+
+        'contact' => [
+            'label' => 'Contact details',
+            'description' => 'Shown in the top bar and footer.',
+            'group' => 'global',
+            'fields' => [
+                'email' => ['type' => 'email', 'label' => 'Email'],
+                'phone_display' => ['type' => 'text', 'label' => 'Phone (footer)', 'max' => 40],
+                'phone_topbar' => ['type' => 'text', 'label' => 'Phone (top bar)', 'max' => 40],
+                'phone_href' => ['type' => 'url', 'label' => 'Phone link', 'help' => 'Format: tel:01628263853'],
+                'address' => ['type' => 'textarea', 'label' => 'Address', 'max' => 300, 'rows' => 2],
+                'whatsapp_url' => ['type' => 'url', 'label' => 'WhatsApp link', 'help' => 'e.g. https://wa.me/911628263853 — also used by the floating button.'],
+            ],
+        ],
+
+        'social' => [
+            'label' => 'Social media',
+            'description' => 'Icons in the top bar and footer.',
+            'group' => 'global',
+            'fields' => [
+                'links' => [
+                    'type' => 'repeater', 'label' => 'Profiles', 'item_label' => 'Profile', 'min' => 0, 'max' => 4,
+                    'fields' => [
+                        'icon' => ['type' => 'select', 'label' => 'Network', 'options' => ['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn']],
+                        'label' => ['type' => 'text', 'label' => 'Name (for screen readers)', 'max' => 40],
+                        'url' => ['type' => 'url', 'label' => 'Profile link'],
+                    ],
+                ],
+            ],
+        ],
+
+        'footer' => [
+            'label' => 'Footer',
+            'description' => 'Link columns, newsletter text and copyright.',
+            'group' => 'global',
+            'fields' => [
+                'columns' => [
+                    'type' => 'repeater', 'label' => 'Link columns', 'item_label' => 'Column', 'min' => 0, 'max' => 2,
+                    'fields' => [
+                        'title' => ['type' => 'text', 'label' => 'Column title', 'max' => 60],
+                        'links' => ['type' => 'repeater', 'label' => 'Links', 'item_label' => 'Link', 'min' => 0, 'max' => 12, 'fields' => $link],
+                    ],
+                ],
+                'contacts_title' => ['type' => 'text', 'label' => 'Contacts column title', 'max' => 60],
+                'newsletter' => [
+                    'type' => 'group', 'label' => 'Newsletter box',
+                    'fields' => [
+                        'title' => ['type' => 'text', 'label' => 'Title', 'max' => 60],
+                        'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 300, 'rows' => 2],
+                        'placeholder' => ['type' => 'text', 'label' => 'Email field placeholder', 'max' => 60],
+                        'button' => ['type' => 'text', 'label' => 'Button text', 'max' => 30],
+                    ],
+                ],
+                'copyright' => ['type' => 'text', 'label' => 'Copyright line', 'max' => 120],
+                'region' => ['type' => 'text', 'label' => 'Region line', 'max' => 120],
+            ],
+        ],
+
+        'seo' => [
+            'label' => 'Search & sharing (SEO)',
+            'description' => 'Page title, description and the image shown when the site is shared.',
+            'group' => 'global',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 70],
+                'description' => ['type' => 'textarea', 'label' => 'Meta description', 'max' => 300, 'rows' => 3],
+                'og_image' => ['type' => 'image', 'label' => 'Sharing image', 'help' => '1200×630 works best.'],
+            ],
+        ],
+
+    ],
+
+];

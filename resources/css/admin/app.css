@@ -1,0 +1,66 @@
+/* Admin panel styles (Tailwind CSS v4, same framework as the site). */
+@import "tailwindcss" source(none);
+
+@source "../../views/admin";
+@source "../../views/layouts/admin.blade.php";
+@source "../../views/layouts/admin-auth.blade.php";
+@source "../../views/components/admin";
+@source "../../views/components/ui";
+@source "../../js/admin";
+@source "../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/tailwind.blade.php";
+
+@font-face { font-family:"Poppins"; src:url("../../fonts/poppins/poppins-latin-400-normal.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Poppins"; src:url("../../fonts/poppins/poppins-latin-500-normal.woff2") format("woff2"); font-weight:500; font-style:normal; font-display:swap; }
+@font-face { font-family:"Poppins"; src:url("../../fonts/poppins/poppins-latin-600-normal.woff2") format("woff2"); font-weight:600; font-style:normal; font-display:swap; }
+
+@theme {
+  --color-navy: #071f3d;
+  --color-deep: #001d38;
+  --color-gold: #c28f1e;
+  --color-gold-light: #e0ba63;
+  --color-cream: #f8f4e9;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-slate-100 text-slate-800 antialiased; }
+  :focus-visible { outline: 3px solid var(--color-gold-light); outline-offset: 2px; }
+
+  /* Tailwind v4 resets buttons to the default cursor: restore the hand for everything clickable. */
+  a[href], button:not(:disabled), [role="button"], summary, select:not(:disabled), label[for],
+  input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="file"]:not(:disabled),
+  input[type="file"]::file-selector-button { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+
+/* Toast notifications (components/ui/toasts). */
+.toast { animation: toast-in .35s cubic-bezier(.21,1.02,.73,1) both; }
+.toast.is-leaving { animation: toast-out .25s ease-in forwards; }
+.toast-progress { animation: toast-progress var(--toast-duration, 5s) linear forwards; }
+.toast:hover .toast-progress, .toast:focus-within .toast-progress { animation-play-state: paused; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(24px) scale(.97); } }
+@keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast.is-leaving { animation-duration: .01ms; }
+  .toast-progress { animation: none; transform: scaleX(0); }
+}
+
+.admin-sidebar.is-open { transform: translateX(0); }
+
+/* Collapsible sidebar group (native <details>, no JS). */
+.admin-subnav > summary { list-style:none; cursor:pointer; }
+.admin-subnav > summary::-webkit-details-marker { display:none; }
+.admin-subnav-chevron { transition:transform .2s ease; }
+.admin-subnav[open] .admin-subnav-chevron { transform:rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .admin-subnav-chevron { transition:none; } }
+
+/* Image library dialog. */
+.media-dialog { margin:auto; inset:0; max-height:calc(100vh - 2rem); }
+.media-dialog::backdrop { background:rgb(7 31 61 / .55); backdrop-filter:blur(2px); }
+.media-dialog[open] { animation:media-in .18s ease-out; }
+.media-item.is-current { border-color:#c28f1e; box-shadow:0 0 0 2px #c28f1e; }
+.media-item[hidden], [data-media-group][hidden] { display:none; }
+@keyframes media-in { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .media-dialog[open] { animation:none; } }
+[data-media-tile][hidden], [data-media-page-group][hidden] { display:none; }

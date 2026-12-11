@@ -1,0 +1,2 @@
+@props(['icon', 'category', 'title', 'date', 'url' => '#', 'linkLabel' => 'Learn more'])
+<article {{ $attributes->merge(['class' => 'bg-white p-6 shadow-sm sm:p-9']) }}><img src="{{ asset($icon) }}" alt="" class="size-16 object-contain" loading="lazy" /><p class="mt-8 text-xs text-[#a37e39]">{{ $category }}</p><h3 class="mt-4 font-['Poppins:Medium'] leading-snug">{{ $title }}</h3><p class="mt-8 text-sm text-black/50">{{ $date }}</p><a href="{{ $url }}" class="arrow mt-5 inline-block text-sm">{{ $linkLabel }}</a></article>
