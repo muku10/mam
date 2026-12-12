@@ -4,6 +4,7 @@ use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\ResumeController;
 use App\Http\Controllers\Site\RobotsController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,7 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('/app-assistance', PageController::class)->name('app-assistance');
     Route::get('/alumni', PageController::class)->name('alumni');
     Route::get('/contact', PageController::class)->name('contact');
+    Route::get('/resume', PageController::class)->name('resume');
     Route::get('/robots.txt', RobotsController::class)->name('robots');
 });
 
@@ -38,3 +40,7 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.send');
+
+Route::post('/resume', [ResumeController::class, 'store'])
+    ->middleware('throttle:resume')
+    ->name('resume.send');

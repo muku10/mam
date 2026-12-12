@@ -3,6 +3,8 @@
     $topbar = $site['topbar'];
     $nav = $site['navigation'];
     $contact = $site['contact'];
+    // The top bar is hidden on phones, so its real pages (not "#" placeholders) join the mobile menu.
+    $mobileLinks = array_filter($topbar['links'], fn (array $link): bool => ! str_starts_with($link['url'], '#'));
 @endphp
 <header id="siteHeader" class="site-header relative z-50 bg-white">
   <div class="border-b border-black/10">
@@ -35,6 +37,6 @@
     </button>
   </div>
   <nav id="mobileMenu" class="hidden border-t border-black/10 bg-white px-5 py-5 lg:hidden">
-    <div class="mx-auto grid max-w-xl gap-4 text-center"><a href="{{ route('home') }}">Homepage</a><x-site.nav-links :links="$nav['school_menu']" /><x-ui.button variant="gold" :href="$nav['mobile_cta']['url']">{{ $nav['mobile_cta']['label'] }}</x-ui.button></div>
+    <div class="mx-auto grid max-w-xl gap-4 text-center"><a href="{{ route('home') }}">Homepage</a><x-site.nav-links :links="$nav['school_menu']" /><x-site.nav-links :links="$mobileLinks" /><x-ui.button variant="gold" :href="$nav['mobile_cta']['url']">{{ $nav['mobile_cta']['label'] }}</x-ui.button></div>
   </nav>
 </header>

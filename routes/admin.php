@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ResumeController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SiteContentController;
 use Illuminate\Support\Facades\Route;
@@ -90,6 +91,12 @@ Route::middleware(['auth:admin', 'admin.idle', 'admin.valid'])->group(function (
         Route::get('messages', [ContactMessageController::class, 'index'])->name('messages.index');
         Route::get('messages/{message}', [ContactMessageController::class, 'show'])->whereNumber('message')->name('messages.show');
         Route::delete('messages/{message}', [ContactMessageController::class, 'destroy'])->middleware('admin.confirm')->whereNumber('message')->name('messages.destroy');
+
+        // Job applications from the Resume page
+        Route::get('resumes', [ResumeController::class, 'index'])->name('resumes.index');
+        Route::get('resumes/{resume}', [ResumeController::class, 'show'])->whereNumber('resume')->name('resumes.show');
+        Route::get('resumes/{resume}/file', [ResumeController::class, 'download'])->whereNumber('resume')->name('resumes.download');
+        Route::delete('resumes/{resume}', [ResumeController::class, 'destroy'])->middleware('admin.confirm')->whereNumber('resume')->name('resumes.destroy');
 
         // Newsletter subscribers inbox
         Route::get('subscribers', [NewsletterSubscriberController::class, 'index'])->name('subscribers.index');

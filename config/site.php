@@ -50,7 +50,7 @@ return [
         'tagline' => 'CBSE Affiliated School · Samrala, Punjab',
         'links' => [
             ['label' => 'School profile', 'url' => '#'],
-            ['label' => 'Resume', 'url' => '#'],
+            ['label' => 'Resume', 'url' => '/resume'],
             ['label' => 'Online Registration', 'url' => '#'],
             ['label' => 'Alumni Registration Form', 'url' => '#footer'],
             ['label' => 'Mandatory Public Disclosure', 'url' => '#'],
@@ -510,6 +510,29 @@ return [
         'reply_signoff' => 'The School Office',
     ],
 
+    /*
+    |----------------------------------------------------------------------
+    | Resume page (/resume)
+    |----------------------------------------------------------------------
+    */
+    'resume_page' => [
+        'title' => 'Resume',
+        'meta_description' => 'Submit your resume to Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+        'heading' => 'Add Resume',
+        'text' => 'Fill in your details and upload your resume.',
+        'subjects' => ['English', 'Punjabi', 'Hindi', 'Mathematics', 'Science', 'Social Studies', 'Computer Science', 'Physical Education', 'Other'],
+        'button' => 'Submit',
+        'success' => 'Thank you. Your resume has been sent, and a confirmation is on its way to your email.',
+        // Automatic reply emailed to the applicant (after "Dear {first name},").
+        'reply_text' => [
+            'Thank you for your interest in working with Max Arthur Macauliffe Public School. This email confirms that your resume has reached our school office.',
+            'Our team will review your application and contact you by phone or email if your profile matches a current opening.',
+        ],
+        'reply_signoff' => 'The School Office',
+    ],
+
     'footer' => [
         'columns' => [
             [
@@ -546,8 +569,8 @@ return [
     // Optional address that receives a queued email for each new subscriber.
     'newsletter_notify_email' => env('NEWSLETTER_NOTIFY_EMAIL'),
 
-    // School office address that receives each Contact Us message (Reply-To is
-    // set to the visitor, so "Reply" in the mail app answers them directly).
+    // School office address that receives each Contact Us message and resume (Reply-To
+    // is set to the visitor, so "Reply" in the mail app answers them directly).
     'contact_admin_email' => env('CONTACT_ADMIN_EMAIL'),
 
     // Times shown to visitors (e.g. in the Contact Us receipt). Data stays in UTC.

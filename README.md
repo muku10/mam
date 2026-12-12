@@ -2,7 +2,7 @@
 
 Public school website (homepage) plus a separate, secured admin panel.
 
-- **Public site**: no accounts, no login. Visitors can only browse and subscribe to the newsletter (CSRF + honeypot + time-trap + rate limit).
+- **Public site**: no accounts, no login. Visitors can browse, subscribe to the newsletter, and use the contact and resume forms (CSRF + honeypot + time-trap + rate limit).
 - **Admin panel**: at a non-guessable URL (`ADMIN_PATH`). Sign-in needs a password **and** TOTP 2FA. Roles: `super-admin`, `editor`, `viewer`.
 
 Stack: Laravel 13 · PHP 8.4 · MySQL 8 (utf8mb4) · Vite · Tailwind CSS v4 · Pest · Pint · Larastan.
@@ -71,11 +71,11 @@ On the server, from the project folder: `./deploy.sh install` the first time, th
 ```
 app/
   Actions/{Auth,Admin,Site}/        single-purpose business actions (thin controllers call these)
-  Http/Controllers/Site/            public controllers (HomeController, PageController, NewsletterController, ContactController, RobotsController)
+  Http/Controllers/Site/            public controllers (HomeController, PageController, NewsletterController, ContactController, ResumeController, RobotsController)
   Http/Controllers/Admin/           admin controllers (+ Admin/Auth for sign-in, 2FA, password flows)
   Http/Middleware/                  SecurityHeaders (CSP nonce), ConfigureAdminSession, idle timeout, …
   Http/Requests/{Site,Admin}/       Form Requests (all validation lives here)
-  Policies/                         AdminPolicy, NewsletterSubscriberPolicy, ContactMessagePolicy, ActivityPolicy
+  Policies/                         AdminPolicy, NewsletterSubscriberPolicy, ContactMessagePolicy, ResumePolicy, ActivityPolicy
   Services/{Auth,Security}/         2FA, lockout, sessions, device alerts, audit logging, spam guard
 config/site.php                     ALL homepage content (text, links, images)
 config/admin.php                    admin path, timeouts, lockout threshold, seed account
@@ -229,6 +229,12 @@ Emails need a real mailer: set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MA
 
 The design's embedded Google Map was replaced by an **Open in Google Maps** button: an embed loads Google's scripts and cookies for every visitor, which the CSP (no third-party content) does not allow.
 
+### Resume form (job applications)
+
+`/resume` works like Contact Us: `ResumeController` → `SubmitResume` → `App\Jobs\SendResumeEmails`. Each application appears in Admin → **Resumes** (search, download, delete with password). The school office (`CONTACT_ADMIN_EMAIL`) gets the details with the file attached, and the applicant gets an automatic reply. The subject list and the reply text are editable under Site content → Resume.
+
+The file (PDF, JPG or PNG, up to 5 MB, `ResumeRequest::MAX_FILE_KILOBYTES`) is stored with a random name in `storage/app/private/resumes`, never under `public/`. The only way to reach it is the admin download, which checks the `resumes.view` permission. Images are re-encoded (`App\Support\ImageSanitizer`, shared with the CMS uploads); PDFs are kept as sent. Deleting an application also deletes its file, but not the copy already emailed to the office.
+
 How it works: `config/site.php` holds the defaults and `config/cms.php` is the schema of what is editable. The admin form, validation and saving are all generated from the schema. Saved sections live in the `site_sections` table and are merged over the defaults by `App\Services\Cms\SiteContent`, cached until the next save. All text is escaped on output. Links accept only `#`, `#anchor`, `/path`, `http(s)://`, `mailto:` and `tel:`.
 
 **Making a new field editable:** output it in the Blade component from `$site[...]`, add its default to `config/site.php`, then add one line to that section's `fields` in `config/cms.php` (the field types are listed at the top of that file). No migration is needed.
@@ -243,7 +249,7 @@ How it works: `config/site.php` holds the defaults and `config/cms.php` is the s
 | Admin auth | `admin` guard only (framework `web` guard removed), password → TOTP (forced enrolment) → forced password change |
 | 2FA | Encrypted secret, replay-protected TOTP, 8 single-use HMAC-hashed recovery codes |
 | Passwords | Argon2id; min 12, mixed case, number, symbol, HIBP `uncompromised()`, last 5 blocked |
-| Brute force | Rate limits (login 5/min email+IP, 2FA 5/min, newsletter 5/h, contact 5/h + 2 auto-replies/h per address, public 60/min, admin 120/min); lockout after 10 failures + email |
+| Brute force | Rate limits (login 5/min email+IP, 2FA 5/min, newsletter 5/h, contact and resume forms 5/h each + 2 auto-replies/h per address, public 60/min, admin 120/min); lockout after 10 failures + email |
 | Sessions | DB driver, encrypted; regenerate on login, invalidate on logout; 30 min idle timeout; separate admin cookie (SameSite=Strict, path-scoped); sessions list and revoke |
 | Re-auth | Password confirmation (15 min) before delete, role/email change, 2FA changes, recovery codes, session revocation |
 | HTTP | Nonce CSP (no unsafe-inline), HSTS, nosniff, XFO DENY, Referrer-Policy, Permissions-Policy, COOP/CORP |

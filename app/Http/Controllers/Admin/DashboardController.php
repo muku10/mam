@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
+use App\Models\Resume;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,10 @@ class DashboardController extends Controller
 
         if ($admin->can('viewAny', ContactMessage::class)) {
             $stats[] = ['label' => 'Unread messages', 'value' => ContactMessage::query()->whereNull('read_at')->count(), 'hint' => ContactMessage::query()->count().' in total'];
+        }
+
+        if ($admin->can('viewAny', Resume::class)) {
+            $stats[] = ['label' => 'New resumes', 'value' => Resume::query()->whereNull('read_at')->count(), 'hint' => Resume::query()->count().' in total'];
         }
 
         if ($admin->can('viewAny', Admin::class)) {

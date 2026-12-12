@@ -2,11 +2,14 @@
     $admin = auth('admin')->user();
     $canMessages = (bool) $admin?->can('viewAny', \App\Models\ContactMessage::class);
     $unreadMessages = $canMessages ? \App\Models\ContactMessage::query()->whereNull('read_at')->count() : 0;
+    $canResumes = (bool) $admin?->can('viewAny', \App\Models\Resume::class);
+    $newResumes = $canResumes ? \App\Models\Resume::query()->whereNull('read_at')->count() : 0;
     $items = array_filter([
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => '◧', 'show' => true],
         ['label' => 'Site content', 'route' => 'admin.content.index', 'active' => 'admin.content.*', 'icon' => '✎', 'show' => $admin?->can('viewAny', \App\Models\SiteSection::class), 'children' => 'content'],
         ['label' => 'Media', 'route' => 'admin.media.index', 'active' => 'admin.media.*', 'icon' => '▣', 'show' => $admin?->can('viewAny', \App\Models\SiteSection::class)],
         ['label' => 'Messages', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*', 'icon' => '✆', 'show' => $canMessages, 'badge' => $unreadMessages],
+        ['label' => 'Resumes', 'route' => 'admin.resumes.index', 'active' => 'admin.resumes.*', 'icon' => '▤', 'show' => $canResumes, 'badge' => $newResumes],
         ['label' => 'Subscribers', 'route' => 'admin.subscribers.index', 'active' => 'admin.subscribers.*', 'icon' => '✉', 'show' => $admin?->can('viewAny', \App\Models\NewsletterSubscriber::class)],
         ['label' => 'Admin users', 'route' => 'admin.admins.index', 'active' => 'admin.admins.*', 'icon' => '◎', 'show' => $admin?->can('viewAny', \App\Models\Admin::class)],
         ['label' => 'Audit log', 'route' => 'admin.audit-log.index', 'active' => 'admin.audit-log.*', 'icon' => '☰', 'show' => $admin?->can('viewAny', \Spatie\Activitylog\Models\Activity::class)],

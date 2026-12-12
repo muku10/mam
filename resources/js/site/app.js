@@ -76,3 +76,13 @@ if ('IntersectionObserver' in window) {
 } else {
     revealItems.forEach((item) => item.classList.add('is-visible'));
 }
+
+// File inputs: refuse an oversized file before uploading it (the server checks again).
+document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) => {
+    input.addEventListener('change', () => {
+        const file = input.files[0];
+        const tooLarge = file !== undefined && file.size > Number(input.dataset.maxBytes);
+        input.setCustomValidity(tooLarge ? input.dataset.maxMessage : '');
+        if (tooLarge) input.reportValidity();
+    });
+});

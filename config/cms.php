@@ -80,6 +80,7 @@ return [
         'app_assistance' => ['menu' => 'App Assistance', 'label' => 'App Assistance page', 'route' => 'app-assistance'],
         'alumni' => ['menu' => 'Alumni', 'label' => 'Alumni page', 'route' => 'alumni'],
         'contact_us' => ['menu' => 'Contact Us', 'label' => 'Contact Us page', 'route' => 'contact'],
+        'resume' => ['menu' => 'Resume', 'label' => 'Resume page', 'route' => 'resume'],
     ],
 
     'sections' => [
@@ -572,6 +573,27 @@ return [
                 'phone_href' => ['type' => 'url', 'label' => 'Phone link', 'help' => 'Format: tel:+918283822326'],
                 'map_url' => ['type' => 'url', 'label' => 'Google Maps link', 'help' => 'Opened by the “Open in Google Maps” button.'],
                 'reply_text' => ['type' => 'paragraphs', 'label' => 'Automatic reply email – message', 'max' => 2000, 'help' => 'Emailed to the visitor after "Dear {first name},". Leave a blank line between paragraphs. The reference number, phone, email and address are added automatically.'],
+                'reply_signoff' => ['type' => 'text', 'label' => 'Automatic reply email – signed by', 'max' => 80],
+            ],
+        ],
+
+        /* ---------------- Resume page (/resume) ---------------- */
+
+        'resume_page' => [
+            'label' => 'Resume page',
+            'description' => 'Banner, form texts, list of subjects and the automatic reply emailed to applicants.',
+            'group' => 'resume',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'heading' => ['type' => 'text', 'label' => 'Form heading', 'max' => 80],
+                'text' => ['type' => 'text', 'label' => 'Text under the heading', 'max' => 160],
+                'subjects' => ['type' => 'lines', 'label' => 'Teaching subjects', 'help' => 'Choices in the “Teaching Subject(s)” list, one per line.', 'max_lines' => 40, 'max' => 2000, 'rows' => 9],
+                'button' => ['type' => 'text', 'label' => 'Button text', 'max' => 30],
+                'success' => ['type' => 'textarea', 'label' => 'Message shown after sending', 'max' => 300, 'rows' => 2],
+                'reply_text' => ['type' => 'paragraphs', 'label' => 'Automatic reply email – message', 'max' => 2000, 'help' => 'Emailed to the applicant after "Dear {first name},". Leave a blank line between paragraphs. The reference number, phone, email and address are added automatically.'],
                 'reply_signoff' => ['type' => 'text', 'label' => 'Automatic reply email – signed by', 'max' => 80],
             ],
         ],

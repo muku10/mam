@@ -115,7 +115,7 @@ check_requirements() {
 
   local upload
   upload="$("$PHP" -r 'echo ini_get("upload_max_filesize");')"
-  ok "PHP upload_max_filesize = $upload (CMS images need ≥ 8M on admin requests)"
+  ok "PHP upload_max_filesize = $upload (CMS images need ≥ 8M, resumes ≥ 5M)"
 }
 
 # =============================================================================
@@ -321,7 +321,8 @@ reminders() {
    Scheduler (prunes audit log and failed jobs) — crontab -e for ${WEB_USER:-www-data}:
        * * * * * $PHP $APP_DIR/artisan schedule:run >> /dev/null 2>&1
 
-   Backups: the database AND $APP_DIR/storage/app/public/cms (uploaded images) AND .env.
+   Backups: the database AND $APP_DIR/storage/app/public/cms (uploaded images) AND
+   $APP_DIR/storage/app/private/resumes (job applications) AND .env.
    Full list: PRODUCTION_CHECKLIST.md
 EOF
 }
