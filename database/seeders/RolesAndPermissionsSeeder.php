@@ -23,6 +23,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'subscribers.view', 'subscribers.delete',
             'messages.view', 'messages.delete',
             'resumes.view', 'resumes.delete',
+            'registrations.view', 'registrations.delete',
             'audit.view',
         ],
         'editor' => [
@@ -31,6 +32,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'subscribers.view', 'subscribers.delete',
             'messages.view', 'messages.delete',
             'resumes.view', 'resumes.delete',
+            'registrations.view', 'registrations.delete',
         ],
         'viewer' => [
             'dashboard.view',
@@ -38,6 +40,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'subscribers.view',
             'messages.view',
             'resumes.view',
+            // No registrations.view: they hold children's Aadhaar numbers and medical history.
         ],
     ];
 

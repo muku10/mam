@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\PrivateUpload;
 use Database\Factories\ResumeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -45,9 +45,6 @@ class Resume extends Model
     /** @use HasFactory<ResumeFactory> */
     use HasFactory;
 
-    /** Private disk: never served directly, only through the admin download. */
-    public const DISK = 'local';
-
     public const DIRECTORY = 'resumes';
 
     public const GENDERS = ['Female', 'Male', 'Other', 'Prefer not to say'];
@@ -67,7 +64,7 @@ class Resume extends Model
 
     protected static function booted(): void
     {
-        static::deleted(fn (self $resume) => Storage::disk(self::DISK)->delete($resume->file_path));
+        static::deleted(fn (self $resume) => PrivateUpload::delete($resume->file_path));
     }
 
     public function getFirstNameAttribute(): string

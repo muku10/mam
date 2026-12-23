@@ -53,6 +53,47 @@ $heading = [
     'text' => ['type' => 'textarea', 'label' => 'Intro text', 'max' => 600, 'rows' => 3],
 ];
 
+// Icon + title + text rows on the School ERP page.
+$emoji = ['type' => 'text', 'label' => 'Icon', 'max' => 16, 'help' => 'One emoji or symbol.'];
+$erpItems = static fn (string $label, string $item, int $max): array => [
+    'type' => 'repeater', 'label' => $label, 'item_label' => $item, 'min' => 1, 'max' => $max,
+    'fields' => [
+        'icon' => $emoji,
+        'title' => ['type' => 'text', 'label' => 'Title', 'max' => 80],
+        'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 240, 'rows' => 2],
+    ],
+];
+
+// Tables on the Mandatory Public Disclosure page.
+$disclosureTable = static fn (array $extra = []): array => [
+    'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 120],
+    'rows' => [
+        'type' => 'repeater', 'label' => 'Rows', 'item_label' => 'Row', 'min' => 1, 'max' => 40,
+        'fields' => [
+            'label' => ['type' => 'text', 'label' => 'Information', 'max' => 255, 'help' => 'The number is added automatically.'],
+            'value' => ['type' => 'text', 'label' => 'Details', 'required' => false, 'max' => 255, 'help' => 'Leave empty to show “—”, or “View” when there is a link.'],
+            'url' => ['type' => 'url', 'label' => 'Link', 'required' => false, 'help' => 'Optional: document or video, e.g. a Google Drive link shared with “Anyone with the link”.'],
+        ] + $extra,
+    ],
+];
+
+// Staff and infrastructure rows can be split into sub-rows.
+$disclosureBreakdown = ['breakdown' => ['type' => 'lines', 'label' => 'Breakdown', 'required' => false, 'max_lines' => 30, 'max' => 1500, 'rows' => 4, 'help' => 'Optional sub-rows, one per line, as “PGT: 40”.']];
+
+$disclosureResults = [
+    'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 120],
+    'rows' => [
+        'type' => 'repeater', 'label' => 'Years', 'item_label' => 'Year', 'min' => 1, 'max' => 15,
+        'fields' => [
+            'year' => ['type' => 'text', 'label' => 'Year', 'max' => 20],
+            'students' => ['type' => 'text', 'label' => 'No. of registered students', 'max' => 20],
+            'pass' => ['type' => 'text', 'label' => 'Pass percentage', 'max' => 20],
+            'remarks' => ['type' => 'text', 'label' => 'Remarks', 'required' => false, 'max' => 80],
+            'url' => ['type' => 'url', 'label' => 'Link', 'required' => false, 'help' => 'Optional: result document.'],
+        ],
+    ],
+];
+
 return [
 
     // Uploaded images: public disk folder, longest side after resizing, max upload size (KB).
@@ -81,6 +122,9 @@ return [
         'alumni' => ['menu' => 'Alumni', 'label' => 'Alumni page', 'route' => 'alumni'],
         'contact_us' => ['menu' => 'Contact Us', 'label' => 'Contact Us page', 'route' => 'contact'],
         'resume' => ['menu' => 'Resume', 'label' => 'Resume page', 'route' => 'resume'],
+        'registration' => ['menu' => 'Online Registration', 'label' => 'Online Registration page', 'route' => 'registration'],
+        'disclosure' => ['menu' => 'Public Disclosure', 'label' => 'Mandatory Public Disclosure page', 'route' => 'disclosure'],
+        'school_erp' => ['menu' => 'School ERP', 'label' => 'School ERP page', 'route' => 'school-erp'],
     ],
 
     'sections' => [
@@ -595,6 +639,198 @@ return [
                 'success' => ['type' => 'textarea', 'label' => 'Message shown after sending', 'max' => 300, 'rows' => 2],
                 'reply_text' => ['type' => 'paragraphs', 'label' => 'Automatic reply email – message', 'max' => 2000, 'help' => 'Emailed to the applicant after "Dear {first name},". Leave a blank line between paragraphs. The reference number, phone, email and address are added automatically.'],
                 'reply_signoff' => ['type' => 'text', 'label' => 'Automatic reply email – signed by', 'max' => 80],
+            ],
+        ],
+
+        /* ---------------- Online Registration page (/online-registration) ---------------- */
+
+        'registration_page' => [
+            'label' => 'Online Registration page',
+            'description' => 'Banner, “Now open” strip, form texts and list of classes.',
+            'group' => 'registration',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'promo_kicker' => ['type' => 'text', 'label' => 'Strip – small heading', 'max' => 60],
+                'promo_title' => ['type' => 'lines', 'label' => 'Strip – heading', 'max_lines' => 2, 'max' => 80],
+                'promo_text' => ['type' => 'text', 'label' => 'Strip – text above the button', 'max' => 60],
+                'promo_button' => ['type' => 'text', 'label' => 'Strip – button text', 'help' => 'The button jumps to the form.', 'max' => 30],
+                'school_name' => ['type' => 'text', 'label' => 'School name above the form', 'max' => 120],
+                'classes' => ['type' => 'lines', 'label' => 'Classes', 'help' => 'Choices in the “Class” and “Previous Qualification” lists, one per line, lowest first.', 'max_lines' => 30, 'max' => 1000, 'rows' => 14],
+                'button' => ['type' => 'text', 'label' => 'Button text', 'max' => 30],
+                'success' => ['type' => 'textarea', 'label' => 'Message shown after sending', 'max' => 300, 'rows' => 2, 'help' => 'The reference number is added automatically.'],
+            ],
+        ],
+
+        /* ---------------- Mandatory Public Disclosure page (/mandatory-public-disclosure) ---------------- */
+
+        'disclosure_page' => [
+            'label' => 'Disclosure page – banner & SEO',
+            'description' => 'Banner image and titles at the top of the Mandatory Public Disclosure page.',
+            'group' => 'disclosure',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+                'heading' => ['type' => 'text', 'label' => 'Heading above the tables', 'max' => 80],
+            ],
+        ],
+
+        'disclosure_general' => [
+            'label' => 'Disclosure page – A – General Information',
+            'description' => 'School name, affiliation, address, principal and contact.',
+            'group' => 'disclosure',
+            'fields' => $disclosureTable(),
+        ],
+
+        'disclosure_documents' => [
+            'label' => 'Disclosure page – B – Documents',
+            'description' => 'Certificates and committee lists. Paste a link to each document.',
+            'group' => 'disclosure',
+            'fields' => $disclosureTable(),
+        ],
+
+        'disclosure_academic' => [
+            'label' => 'Disclosure page – C – Result and Academic',
+            'description' => 'Fee structure, academic calendar and results.',
+            'group' => 'disclosure',
+            'fields' => $disclosureTable(),
+        ],
+
+        'disclosure_class_x' => [
+            'label' => 'Disclosure page – Result Class X',
+            'description' => 'Board results, one row per year.',
+            'group' => 'disclosure',
+            'fields' => $disclosureResults,
+        ],
+
+        'disclosure_class_xii' => [
+            'label' => 'Disclosure page – Result Class XII',
+            'description' => 'Board results, one row per year.',
+            'group' => 'disclosure',
+            'fields' => $disclosureResults,
+        ],
+
+        'disclosure_staff' => [
+            'label' => 'Disclosure page – D – Staff',
+            'description' => 'Number of staff, with an optional breakdown.',
+            'group' => 'disclosure',
+            'fields' => $disclosureTable($disclosureBreakdown),
+        ],
+
+        'disclosure_infrastructure' => [
+            'label' => 'Disclosure page – E – Infrastructure',
+            'description' => 'Campus, rooms, laboratories, toilets and inspection video.',
+            'group' => 'disclosure',
+            'fields' => $disclosureTable($disclosureBreakdown),
+        ],
+
+        /* ---------------- School ERP page (/school-erp-software) ---------------- */
+
+        'erp_page' => [
+            'label' => 'School ERP page – banner & SEO',
+            'description' => 'Banner image and title at the top of the School ERP page.',
+            'group' => 'school_erp',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'erp_intro' => [
+            'label' => 'School ERP page – Introduction',
+            'description' => 'Heading, text and two buttons beside the phone drawing.',
+            'group' => 'school_erp',
+            'fields' => [
+                'pill' => ['type' => 'text', 'label' => 'Yellow label', 'max' => 40],
+                'title' => ['type' => 'lines', 'label' => 'Heading', 'help' => 'Each line is shown on its own line.', 'max_lines' => 3],
+                'subtitle' => ['type' => 'text', 'label' => 'Second heading', 'max' => 120],
+                'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 600, 'rows' => 3],
+                'cta' => $cta('Blue button'),
+                'cta_secondary' => $cta('White button'),
+            ],
+        ],
+
+        'erp_stats' => [
+            'label' => 'School ERP page – Figures',
+            'description' => 'Yellow strip with key figures of the software.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => [
+                'items' => [
+                    'type' => 'repeater', 'label' => 'Figures', 'item_label' => 'Figure', 'min' => 1, 'max' => 4,
+                    'fields' => [
+                        'icon' => $emoji,
+                        'value' => ['type' => 'text', 'label' => 'Number', 'max' => 12],
+                        'label' => ['type' => 'text', 'label' => 'Label', 'max' => 40],
+                    ],
+                ],
+            ],
+        ],
+
+        'erp_overview' => [
+            'label' => 'School ERP page – Overview',
+            'description' => 'What the software is, with ticked points.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => [
+                'eyebrow' => $heading['eyebrow'],
+                'title' => $heading['title'],
+                'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 600, 'rows' => 3],
+                'points' => ['type' => 'lines', 'label' => 'Points', 'help' => 'One point per line.', 'max_lines' => 8, 'max' => 800, 'rows' => 4],
+            ],
+        ],
+
+        'erp_parents' => [
+            'label' => 'School ERP page – Parent app',
+            'description' => 'Cards with what parents can do in the app.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => ['eyebrow' => $heading['eyebrow'], 'title' => $heading['title'], 'cards' => $erpItems('Cards', 'Card', 12)],
+        ],
+
+        'erp_operations' => [
+            'label' => 'School ERP page – School operations',
+            'description' => 'How the school uses the software, beside a drawing.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => ['eyebrow' => $heading['eyebrow'], 'title' => ['type' => 'text', 'label' => 'Title', 'max' => 160], 'items' => $erpItems('Items', 'Item', 6)],
+        ],
+
+        'erp_modules' => [
+            'label' => 'School ERP page – Modules',
+            'description' => 'Cards with the software modules.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => ['eyebrow' => $heading['eyebrow'], 'title' => $heading['title'], 'cards' => $erpItems('Cards', 'Card', 18)],
+        ],
+
+        'erp_ecosystem' => [
+            'label' => 'School ERP page – Who it is for',
+            'description' => 'Blue panel with parents, teachers and administration.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => ['tag' => ['type' => 'text', 'label' => 'Small label', 'max' => 60], 'title' => ['type' => 'textarea', 'label' => 'Title', 'max' => 240, 'rows' => 2], 'roles' => $erpItems('Groups', 'Group', 5)],
+        ],
+
+        'erp_faq' => [
+            'label' => 'School ERP page – FAQ',
+            'description' => 'Questions that open to show the answer. The first one starts open.',
+            'group' => 'school_erp',
+            'toggleable' => true,
+            'fields' => $heading + [
+                'items' => [
+                    'type' => 'repeater', 'label' => 'Questions', 'item_label' => 'Question', 'min' => 1, 'max' => 20,
+                    'fields' => [
+                        'question' => ['type' => 'text', 'label' => 'Question', 'max' => 200],
+                        'answer' => ['type' => 'textarea', 'label' => 'Answer', 'max' => 1000, 'rows' => 3],
+                    ],
+                ],
             ],
         ],
 

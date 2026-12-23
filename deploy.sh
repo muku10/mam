@@ -115,7 +115,7 @@ check_requirements() {
 
   local upload
   upload="$("$PHP" -r 'echo ini_get("upload_max_filesize");')"
-  ok "PHP upload_max_filesize = $upload (CMS images need ≥ 8M, resumes ≥ 5M)"
+  ok "PHP upload_max_filesize = $upload (CMS images need ≥ 8M, resumes and registrations ≥ 5M; post_max_size ≥ 12M)"
 }
 
 # =============================================================================
@@ -322,7 +322,7 @@ reminders() {
        * * * * * $PHP $APP_DIR/artisan schedule:run >> /dev/null 2>&1
 
    Backups: the database AND $APP_DIR/storage/app/public/cms (uploaded images) AND
-   $APP_DIR/storage/app/private/resumes (job applications) AND .env.
+   $APP_DIR/storage/app/private (resumes, admission documents) AND .env.
    Full list: PRODUCTION_CHECKLIST.md
 EOF
 }

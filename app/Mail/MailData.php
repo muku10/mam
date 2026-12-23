@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Models\ContactMessage;
+use App\Models\Registration;
 use App\Models\Resume;
 
-/** View data shared by the Contact Us and Resume emails. */
+/** View data shared by the Contact Us, Resume and Online Registration emails. */
 final class MailData
 {
     /**
@@ -30,10 +31,19 @@ final class MailData
 
     /**
      * @param  array<string, mixed>  $site
+     * @return array<string, mixed>
+     */
+    public static function forRegistration(Registration $registration, array $site): array
+    {
+        return ['registration' => $registration] + self::shared($registration, $site, 'registration_page');
+    }
+
+    /**
+     * @param  array<string, mixed>  $site
      * @param  string  $pageKey  section holding the automatic reply texts
      * @return array<string, mixed>
      */
-    private static function shared(ContactMessage|Resume $submission, array $site, string $pageKey): array
+    private static function shared(ContactMessage|Resume|Registration $submission, array $site, string $pageKey): array
     {
         /** @var array<string, mixed> $page */
         $page = $site[$pageKey];

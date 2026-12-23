@@ -4,7 +4,7 @@
     $nav = $site['navigation'];
     $contact = $site['contact'];
     // The top bar is hidden on phones, so its real pages (not "#" placeholders) join the mobile menu.
-    $mobileLinks = array_filter($topbar['links'], fn (array $link): bool => ! str_starts_with($link['url'], '#'));
+    $mobileLinks = array_filter([...$topbar['links'], ['label' => 'School ERP', 'url' => $topbar['erp_url']]], fn (array $link): bool => ! str_starts_with($link['url'], '#'));
 @endphp
 <header id="siteHeader" class="site-header relative z-50 bg-white">
   <div class="border-b border-black/10">

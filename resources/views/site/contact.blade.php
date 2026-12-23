@@ -50,6 +50,7 @@
           @if ($error)<span id="contact-message-error" class="contact-error">{{ $error }}</span>@endif
         </label>
 
+        <x-site.recaptcha class="full" />
         <button type="submit">{{ $page['button'] }}</button>
         <p @class(['contact-sent', 'hidden' => ! $sent]) role="status">{{ $sent ? $page['success'] : '' }}</p>
       </form>

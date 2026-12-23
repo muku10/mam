@@ -51,11 +51,11 @@ return [
         'links' => [
             ['label' => 'School profile', 'url' => '#'],
             ['label' => 'Resume', 'url' => '/resume'],
-            ['label' => 'Online Registration', 'url' => '#'],
+            ['label' => 'Online Registration', 'url' => '/online-registration'],
             ['label' => 'Alumni Registration Form', 'url' => '#footer'],
-            ['label' => 'Mandatory Public Disclosure', 'url' => '#'],
+            ['label' => 'Mandatory Public Disclosure', 'url' => '/mandatory-public-disclosure'],
         ],
-        'erp_url' => '#',
+        'erp_url' => '/school-erp-software',
     ],
 
     'navigation' => [
@@ -74,14 +74,14 @@ return [
             ['label' => 'Contact Us', 'url' => '/contact'],
         ],
         'main' => [
-            ['label' => 'Admissions', 'url' => '#admission'],
+            ['label' => 'Admissions', 'url' => '/online-registration'],
             ['label' => 'Academics', 'url' => '#'],
             ['label' => 'Campus Life', 'url' => '#'],
             ['label' => 'Results', 'url' => '#news'],
             ['label' => 'Notices', 'url' => '#news'],
         ],
-        'cta' => ['label' => 'Apply for admission', 'url' => '#admission'],
-        'mobile_cta' => ['label' => 'Apply for admission', 'url' => '#'],
+        'cta' => ['label' => 'Apply for admission', 'url' => '/online-registration'],
+        'mobile_cta' => ['label' => 'Apply for admission', 'url' => '/online-registration'],
     ],
 
     'hero' => [
@@ -186,7 +186,7 @@ return [
         'image_alt' => 'School activity',
         'title' => ['Learning through every stage'],
         'text' => 'A curriculum guided by CBSE requirements and enriched through participation, inquiry and practical learning.',
-        'cta' => ['label' => 'Apply for admission', 'url' => '#'],
+        'cta' => ['label' => 'Apply for admission', 'url' => '/online-registration'],
     ],
 
     /*
@@ -533,6 +533,218 @@ return [
         'reply_signoff' => 'The School Office',
     ],
 
+    /*
+    |----------------------------------------------------------------------
+    | Online Registration page (/online-registration)
+    |----------------------------------------------------------------------
+    */
+    'registration_page' => [
+        'title' => 'Online Registration',
+        'meta_description' => 'Online admission registration for Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+        'promo_kicker' => 'Now Open for Registration',
+        'promo_title' => ['School', 'Admission'],
+        'promo_text' => 'Secure Your Child’s Future',
+        'promo_button' => 'Enroll Now',
+        'school_name' => 'Max Arthur Macauliffe Public Sr. Sec. School, Samrala',
+        'classes' => ['Nursery', 'Kindergarten', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'],
+        'button' => 'Submit Form',
+        'success' => 'Thank you. The registration has been sent to our school office, and we will contact you by phone.',
+    ],
+
+    /*
+    |----------------------------------------------------------------------
+    | Mandatory Public Disclosure page (/mandatory-public-disclosure)
+    |----------------------------------------------------------------------
+    | Rows without a value or url show a dash. Results are for Class X / XII.
+    */
+    'disclosure_page' => [
+        'title' => 'Mandatory Public Disclosure',
+        'meta_description' => 'Mandatory public disclosure for Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+        'heading' => 'School Information',
+    ],
+
+    'disclosure_general' => [
+        'heading' => 'A – General Information',
+        'rows' => [
+            ['label' => 'Name of the School', 'value' => 'Max Arthur Macauliffe Public Sr. Sec. School, Samrala', 'url' => ''],
+            ['label' => 'Affiliation No.', 'value' => '1630775', 'url' => ''],
+            ['label' => 'School Code', 'value' => '20778', 'url' => ''],
+            ['label' => 'Complete Address with PIN Code', 'value' => 'Chandigarh Road Bondli – Samrala, Distt, Ludhiana, Punjab 141114', 'url' => ''],
+            ['label' => 'Principal Name', 'value' => 'Deepti', 'url' => ''],
+            ['label' => 'Qualification', 'value' => 'M.A. History, B.Ed.', 'url' => ''],
+            ['label' => 'School Email ID', 'value' => 'samrala.mam@gmail.com', 'url' => 'mailto:samrala.mam@gmail.com'],
+            ['label' => 'Contact Details', 'value' => '82838-22326, 01628-263853', 'url' => ''],
+        ],
+    ],
+
+    'disclosure_documents' => [
+        'heading' => 'B – Documents and Information',
+        'rows' => [
+            ['label' => 'Copies of Affiliation/ Upgradation Letter and recent Extension of affiliation if any', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of Society/ Trust/ Company/ Registration/ Renewal Certificate, as applicable', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of NOC Issued, if applicable by the State Govt./ UT', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of Recognition Certificate under RTE Act 2009, and its renewal if applicable', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of valid building Safety certificate as per the National Building Code', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of valid fire Safety certificate issued by the competent authority', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of the DEO certificate submitted by the school affiliation/ upgradation/ extension of affiliation or self certification by school', 'value' => '', 'url' => ''],
+            ['label' => 'Copies of the valid water, health and sanitation certificate', 'value' => '', 'url' => ''],
+            ['label' => 'List of School Management Committee (SMC)', 'value' => '', 'url' => ''],
+            ['label' => 'List of Parents Teacher Association (PTA) Members', 'value' => '', 'url' => ''],
+        ],
+    ],
+
+    'disclosure_academic' => [
+        'heading' => 'C – Result and Academic',
+        'rows' => [
+            ['label' => 'Fee Structure of the School', 'value' => '', 'url' => ''],
+            ['label' => 'Annual Academic Calendar', 'value' => '', 'url' => ''],
+            ['label' => 'Last Three Year Result of the Board Examination as per Applicability', 'value' => 'Mentioned Below', 'url' => ''],
+        ],
+    ],
+
+    'disclosure_class_x' => [
+        'heading' => 'Result Class X',
+        'rows' => [
+            ['year' => '2022-23', 'students' => '81', 'pass' => '100%', 'remarks' => 'All Pass', 'url' => ''],
+            ['year' => '2023-24', 'students' => '58', 'pass' => '100%', 'remarks' => 'All Pass', 'url' => ''],
+            ['year' => '2024-25', 'students' => '60', 'pass' => '100%', 'remarks' => 'All Pass', 'url' => ''],
+        ],
+    ],
+
+    'disclosure_class_xii' => [
+        'heading' => 'Result Class XII',
+        'rows' => [
+            ['year' => '2022-23', 'students' => '56', 'pass' => '100%', 'remarks' => 'All Pass', 'url' => ''],
+            ['year' => '2023-24', 'students' => '43', 'pass' => '100%', 'remarks' => 'All Pass', 'url' => ''],
+            ['year' => '2024-25', 'students' => '65', 'pass' => '100%', 'remarks' => 'All Pass', 'url' => ''],
+        ],
+    ],
+
+    'disclosure_staff' => [
+        'heading' => 'D – Staff (Teaching)',
+        'rows' => [
+            ['label' => 'Principal', 'value' => '1', 'url' => '', 'breakdown' => []],
+            ['label' => 'Total No. of Teachers', 'value' => '', 'url' => '', 'breakdown' => ['PGT: 40', 'TGT: 9', 'PRT: 10', 'NTT: 13', 'Manager: 1', 'IT Incharge: 1', 'Cashier: 1', 'Librarian: 1', 'Lab Assistant: 1', 'Receptionist: 1']],
+            ['label' => 'Details of Counselor and Wellness Teacher', 'value' => '1', 'url' => '', 'breakdown' => []],
+            ['label' => 'Details of Special Educator', 'value' => 'NA', 'url' => '', 'breakdown' => []],
+        ],
+    ],
+
+    'disclosure_infrastructure' => [
+        'heading' => 'E – School Infrastructure',
+        'rows' => [
+            ['label' => 'Total Campus Area of the School (in Sq. MTR)', 'value' => '18500', 'url' => '', 'breakdown' => []],
+            ['label' => 'No. and Size of the Class Rooms (in Sq. MTR)', 'value' => '540', 'url' => '', 'breakdown' => []],
+            ['label' => 'No. and Size of Laboratories including Computer Labs (in Sq. MTR)', 'value' => '', 'url' => '', 'breakdown' => ['Chemistry: 174.28', 'Biology: 186.84', 'Physics: 174.28', 'Computer: 137.13', 'Library: 373.13']],
+            ['label' => 'Internet Facility', 'value' => 'YES', 'url' => '', 'breakdown' => []],
+            ['label' => 'No. of Girls Toilets', 'value' => '15', 'url' => '', 'breakdown' => []],
+            ['label' => 'No. of Boys Toilets', 'value' => '15', 'url' => '', 'breakdown' => []],
+            ['label' => 'Link of the YouTube Video of the Inspection of the School Covering the Infrastructure of the School', 'value' => '', 'url' => '', 'breakdown' => []],
+        ],
+    ],
+
+    /*
+    |----------------------------------------------------------------------
+    | School ERP page (/school-erp-software)
+    |----------------------------------------------------------------------
+    */
+    'erp_page' => [
+        'title' => 'School ERP Software',
+        'meta_description' => 'Explore the digital school management software and parent app at Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+    ],
+
+    'erp_intro' => [
+        'pill' => 'Affiliated to CBSE',
+        'title' => ['Digital School', 'Management', 'Software'],
+        'subtitle' => 'at Max Arthur Macauliffe School, Samrala',
+        'text' => 'Max Arthur Macauliffe School has integrated a complete digital school management system to make school life more transparent and convenient for parents, students, and staff.',
+        'cta' => ['label' => 'Online Registration', 'url' => '/online-registration'],
+        'cta_secondary' => ['label' => 'Contact Us', 'url' => '/contact'],
+    ],
+
+    // Figures of the software provider (schooldeeds), not of the school.
+    'erp_stats' => [
+        'items' => [
+            ['icon' => '♙', 'value' => '1000+', 'label' => 'Schools'],
+            ['icon' => '♦', 'value' => '24+', 'label' => 'States'],
+            ['icon' => '▤', 'value' => '100+', 'label' => 'Modules'],
+            ['icon' => '▦', 'value' => '4', 'label' => 'Dedicated Apps'],
+        ],
+    ],
+
+    'erp_overview' => [
+        'eyebrow' => '— System Overview —',
+        'title' => ['What is School Management', 'Software?'],
+        'text' => 'A comprehensive digital platform to manage academic, administrative, and communication activities of the school.',
+        'points' => ['Real-Time Administrative Hub', 'Paperless Mobile Workflows', 'All-in-One Campus Integration', 'Powered by schooldeeds App'],
+    ],
+
+    'erp_parents' => [
+        'eyebrow' => '— Parent Portal —',
+        'title' => ['What Can Parents Access Through', 'the Parent App?'],
+        'cards' => [
+            ['icon' => '🗓️', 'title' => 'Daily Attendance', 'text' => 'Receive real-time attendance updates.'],
+            ['icon' => '📖', 'title' => 'Homework & Assignments', 'text' => 'View homework, assignments and submissions.'],
+            ['icon' => '🖼️', 'title' => 'School Gallery', 'text' => 'See photos and videos from school events.'],
+            ['icon' => '💳', 'title' => 'Online Fee Payment', 'text' => 'Pay school fees securely online.'],
+            ['icon' => '🔔', 'title' => 'School Notices', 'text' => 'Get important announcements and updates instantly.'],
+            ['icon' => '📑', 'title' => 'Certificates & Results', 'text' => 'Access admit cards, results and other academic records.'],
+        ],
+    ],
+
+    'erp_operations' => [
+        'eyebrow' => 'Enterprise Management',
+        'title' => 'How Max Arthur Macauliffe School, Samrala Manages School Operations Digitally',
+        'items' => [
+            ['icon' => '⚙️', 'title' => 'Unified School Operations', 'text' => 'Manage academics, administration, and resources in one place.'],
+            ['icon' => '📚', 'title' => 'Automated & Paperless', 'text' => 'Reduce paperwork with digital processes and records.'],
+            ['icon' => '☁️', 'title' => 'schooldeeds Cloud ERP', 'text' => 'A secure, scalable and easy-to-use ERP for modern schools.'],
+        ],
+    ],
+
+    'erp_modules' => [
+        'eyebrow' => 'Modules & Features',
+        'title' => ['Comprehensive ERP Modules', 'for Smart Management'],
+        'cards' => [
+            ['icon' => '📊', 'title' => 'Exam Results & Progress', 'text' => 'Publish exam results and performance reports online.'],
+            ['icon' => '🖥️', 'title' => 'Live Classes', 'text' => 'Enable virtual classes and online learning support.'],
+            ['icon' => '📈', 'title' => 'Program Reports', 'text' => 'Track academic and co-curricular development with detailed reports.'],
+            ['icon' => '🗓️', 'title' => 'Timetable & Syllabus', 'text' => 'View timetables and syllabus anytime.'],
+            ['icon' => '🚌', 'title' => 'Bus Location Tracking', 'text' => 'Track school buses in real time for safety and peace of mind.'],
+            ['icon' => '📘', 'title' => 'Dictionary', 'text' => 'A built-in academic dictionary for quick learning support.'],
+        ],
+    ],
+
+    'erp_ecosystem' => [
+        'tag' => 'Unified Digital Ecosystem',
+        'title' => 'Bringing students, parents, teachers, and administration together through a secure and intelligent digital ecosystem.',
+        'roles' => [
+            ['icon' => '👨‍👩‍👧', 'title' => 'Parents', 'text' => 'Stay informed and involved.'],
+            ['icon' => '🎓', 'title' => 'Teachers', 'text' => 'Manage classes and track progress.'],
+            ['icon' => '⚙️', 'title' => 'Administration', 'text' => 'Run school operations efficiently.'],
+        ],
+    ],
+
+    'erp_faq' => [
+        'eyebrow' => '— FAQ —',
+        'title' => ['Frequently Asked Questions'],
+        'text' => 'Find quick answers to common questions about using the Max Arthur Macauliffe School management system, parent application, and other digital portals.',
+        'items' => [
+            ['question' => 'How can I download the school app for Max Arthur Macauliffe School?', 'answer' => 'You can download the schooldeeds Parent App from the Google Play Store (Android) or Apple App Store (iOS) by searching “schooldeeds Parent App.”'],
+            ['question' => 'Can I pay school fees online?', 'answer' => 'Parents can use the online fee payment option in the parent app to view dues and make payments securely.'],
+            ['question' => 'How will I receive updates about school events or emergencies?', 'answer' => 'School notices and announcements are shared through the parent app, so families can receive updates in one place.'],
+            ['question' => 'Is the parent app free to use?', 'answer' => 'Parents can access the school’s parent portal using the account details provided by the school.'],
+            ['question' => 'Which school software does Max Arthur Macauliffe School use?', 'answer' => 'The school uses the schooldeeds school management and parent app platform for digital school services.'],
+            ['question' => 'How does bus tracking work?', 'answer' => 'Where enabled for a student’s route, bus location updates are available through the parent app.'],
+        ],
+    ],
+
     'footer' => [
         'columns' => [
             [
@@ -569,8 +781,8 @@ return [
     // Optional address that receives a queued email for each new subscriber.
     'newsletter_notify_email' => env('NEWSLETTER_NOTIFY_EMAIL'),
 
-    // School office address that receives each Contact Us message and resume (Reply-To
-    // is set to the visitor, so "Reply" in the mail app answers them directly).
+    // School office address that receives each Contact Us message, resume and
+    // registration (for the first two, Reply-To is set to the visitor, so "Reply" in the mail app answers them directly).
     'contact_admin_email' => env('CONTACT_ADMIN_EMAIL'),
 
     // Times shown to visitors (e.g. in the Contact Us receipt). Data stays in UTC.

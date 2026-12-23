@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ResumeController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SiteContentController;
@@ -97,6 +98,12 @@ Route::middleware(['auth:admin', 'admin.idle', 'admin.valid'])->group(function (
         Route::get('resumes/{resume}', [ResumeController::class, 'show'])->whereNumber('resume')->name('resumes.show');
         Route::get('resumes/{resume}/file', [ResumeController::class, 'download'])->whereNumber('resume')->name('resumes.download');
         Route::delete('resumes/{resume}', [ResumeController::class, 'destroy'])->middleware('admin.confirm')->whereNumber('resume')->name('resumes.destroy');
+
+        // Admission requests from the Online Registration page
+        Route::get('registrations', [RegistrationController::class, 'index'])->name('registrations.index');
+        Route::get('registrations/{registration}', [RegistrationController::class, 'show'])->whereNumber('registration')->name('registrations.show');
+        Route::get('registrations/{registration}/{file}', [RegistrationController::class, 'download'])->whereNumber('registration')->whereIn('file', ['photo', 'dmc'])->name('registrations.download');
+        Route::delete('registrations/{registration}', [RegistrationController::class, 'destroy'])->middleware('admin.confirm')->whereNumber('registration')->name('registrations.destroy');
 
         // Newsletter subscribers inbox
         Route::get('subscribers', [NewsletterSubscriberController::class, 'index'])->name('subscribers.index');

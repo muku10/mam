@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Resume;
 use App\Services\Security\AuditLogger;
+use App\Support\PrivateUpload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class ResumeController extends Controller
     {
         Gate::authorize('view', $resume);
 
-        $disk = Storage::disk(Resume::DISK);
+        $disk = Storage::disk(PrivateUpload::DISK);
         abort_unless($disk->exists($resume->file_path), 404);
 
         return $disk->download($resume->file_path, $resume->download_name);

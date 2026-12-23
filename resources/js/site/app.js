@@ -56,7 +56,7 @@ document.querySelectorAll('main > section:not(:first-child), footer').forEach((s
 // Homepage cards only: inner pages use <article> for plain text columns,
 // which must not lift or cast a shadow on hover.
 document.querySelectorAll('article').forEach((card, index) => {
-    if (card.closest('.inner-content, .doc-page')) return;
+    if (card.closest('.inner-content, .doc-page, .erp-page')) return;
     card.classList.add('interactive-card');
     if (!card.classList.contains('reveal')) card.classList.add('reveal');
     // CSSOM assignment (not a style attribute), permitted by the strict CSP.
@@ -84,5 +84,39 @@ document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) 
         const tooLarge = file !== undefined && file.size > Number(input.dataset.maxBytes);
         input.setCustomValidity(tooLarge ? input.dataset.maxMessage : '');
         if (tooLarge) input.reportValidity();
+    });
+});
+
+// Online Registration: fill in the percentage from the marks (the parent can still change it).
+const marksTotal = document.querySelector('[data-marks-total]');
+const marksObtained = document.querySelector('[data-marks-obtained]');
+const marksPercentage = document.querySelector('[data-marks-percentage]');
+
+if (marksTotal && marksObtained && marksPercentage) {
+    const updatePercentage = () => {
+        const total = Number(marksTotal.value);
+        const obtained = Number(marksObtained.value);
+        const tooHigh = marksTotal.value !== '' && obtained > total;
+        marksObtained.setCustomValidity(tooHigh ? 'Obtained marks cannot be more than total marks.' : '');
+        if (total > 0 && marksObtained.value !== '' && !tooHigh) {
+            marksPercentage.value = String(Number(((obtained / total) * 100).toFixed(2)));
+        }
+    };
+    marksTotal.addEventListener('input', updatePercentage);
+    marksObtained.addEventListener('input', updatePercentage);
+}
+
+// reCAPTCHA: ask for the tick before sending, so that chosen files are not lost to a page reload.
+document.querySelectorAll('[data-recaptcha]').forEach((field) => {
+    const message = field.querySelector('[data-recaptcha-error]');
+    field.closest('form').addEventListener('submit', (event) => {
+        const answer = field.querySelector('[name="g-recaptcha-response"]');
+        if (answer?.value) return;
+        event.preventDefault();
+        message.textContent = answer
+            ? 'Please tick “I’m not a robot”.'
+            : 'The “I’m not a robot” check could not load. Please check your connection or ad blocker and reload the page, or call the school office.';
+        message.classList.remove('hidden');
+        field.scrollIntoView({ block: 'center' });
     });
 });

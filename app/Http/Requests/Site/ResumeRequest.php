@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Site;
 
+use App\Http\Requests\Concerns\ChecksRecaptcha;
 use App\Models\Resume;
 use App\Services\Cms\SiteContent;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class ResumeRequest extends FormRequest
 {
+    use ChecksRecaptcha;
+
     public const MAX_FILE_KILOBYTES = 5120;
 
     /** These go into email subjects, the admin list or both: one line, no control characters. */

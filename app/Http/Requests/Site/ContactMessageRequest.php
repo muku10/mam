@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Site;
 
+use App\Http\Requests\Concerns\ChecksRecaptcha;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ContactMessageRequest extends FormRequest
 {
+    use ChecksRecaptcha;
+
     /** Letters (any language), spaces, dots, apostrophes and hyphens. */
     public const NAME_PATTERN = "/^[\\pL\\pM][\\pL\\pM .'’-]*$/u";
 

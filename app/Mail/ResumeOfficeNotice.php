@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Models\Resume;
+use App\Support\PrivateUpload;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -68,6 +69,6 @@ final class ResumeOfficeNotice extends Mailable
     /** @return list<Attachment> */
     public function attachments(): array
     {
-        return [Attachment::fromStorageDisk(Resume::DISK, $this->resume->file_path)->as($this->resume->download_name)];
+        return [Attachment::fromStorageDisk(PrivateUpload::DISK, $this->resume->file_path)->as($this->resume->download_name)];
     }
 }

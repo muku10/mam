@@ -45,9 +45,9 @@ php artisan queue:restart
 - [ ] HSTS active (sent by the app). Consider HSTS preload once stable
 - [ ] `server_tokens off` / `ServerTokens Prod`; `expose_php = Off` in php.ini
 - [ ] PHP: `display_errors=Off`, `log_errors=On`, `allow_url_include=Off`, `session.use_strict_mode=1`, OPcache on
-- [ ] Upload limit of at least 10 MB on admin paths and `/resume` (CMS images max 8 MB, resumes max 5 MB: `upload_max_filesize`, `post_max_size`, nginx `client_max_body_size`); about 1 MB elsewhere
+- [ ] Upload limit of at least 12 MB on admin paths, `/resume` and `/online-registration` (CMS images max 8 MB, resumes max 5 MB, registrations two files of max 5 MB: `upload_max_filesize`, `post_max_size`, nginx `client_max_body_size`); about 1 MB elsewhere
 - [ ] PHP execution disabled under `public/storage/` (nginx: no `fastcgi_pass` there; Apache: `php_flag engine off`). Uploads are re-encoded images with random names; this is defence in depth
-- [ ] `storage/app/public/cms` (uploaded site images) and `storage/app/private/resumes` (job applications: personal data, so encrypt the backup) included in backups
+- [ ] `storage/app/public/cms` (uploaded site images) and `storage/app/private` (resumes and admission documents: personal data, so encrypt the backup) included in backups
 - [ ] Long-cache headers for `/build/*` and `/images/*` (files are fingerprinted or static)
 - [ ] Optional: WAF / rate limiting at the edge; restrict `ADMIN_PATH` by IP allow-list or VPN if staff locations are fixed
 
@@ -67,6 +67,7 @@ php artisan queue:restart
 
 ## Ongoing
 - [ ] Dependabot PRs reviewed weekly; CI (Pint, Larastan, Pest, `composer audit`, `npm audit`) green before merge
+- [ ] `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` set (v2 checkbox, live domain registered with Google); a test form is sent and the security log has no `recaptcha.unavailable`
 - [ ] `storage/logs/security-*.log` monitored or shipped to a SIEM (failed logins, lockouts, spam blocks)
 - [ ] Audit Log reviewed monthly by a super-admin
 - [ ] Admin accounts reviewed quarterly; leavers deleted immediately

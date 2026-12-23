@@ -25,10 +25,13 @@ class PageController extends Controller
         // Defaults from config/site.php, overridden by admin edits (cached).
         ['site' => $site, 'visible' => $visible] = $content->resolve();
 
+        $formToken = $spamGuard->token();
+
         return view('site.'.$name, [
             'site' => $site,
             'visible' => $visible,
-            'formToken' => $spamGuard->token(),
+            'formToken' => $formToken,
+            'formCode' => $spamGuard->code($formToken),
         ]);
     }
 }

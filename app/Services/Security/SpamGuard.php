@@ -27,6 +27,18 @@ final class SpamGuard
         return Crypt::encryptString((string) now()->getTimestamp());
     }
 
+    /**
+     * 4-digit captcha code belonging to a form token, so it changes with every
+     * page view without being stored. It only slows down simple bots; the
+     * honeypot, time-trap and rate limit do the real work.
+     */
+    public function code(string $token): string
+    {
+        $hash = hash_hmac('sha256', 'captcha|'.$token, (string) config('app.key'));
+
+        return (string) (1000 + hexdec(substr($hash, 0, 8)) % 9000);
+    }
+
     public function isSpam(Request $request): ?string
     {
         if (trim((string) $request->input(self::HONEYPOT, '')) !== '') {

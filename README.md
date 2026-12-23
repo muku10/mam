@@ -2,7 +2,7 @@
 
 Public school website (homepage) plus a separate, secured admin panel.
 
-- **Public site**: no accounts, no login. Visitors can browse, subscribe to the newsletter, and use the contact and resume forms (CSRF + honeypot + time-trap + rate limit).
+- **Public site**: no accounts, no login. Visitors can browse, subscribe to the newsletter, and use the contact, resume and online registration forms (CSRF + honeypot + time-trap + rate limit).
 - **Admin panel**: at a non-guessable URL (`ADMIN_PATH`). Sign-in needs a password **and** TOTP 2FA. Roles: `super-admin`, `editor`, `viewer`.
 
 Stack: Laravel 13 · PHP 8.4 · MySQL 8 (utf8mb4) · Vite · Tailwind CSS v4 · Pest · Pint · Larastan.
@@ -71,11 +71,11 @@ On the server, from the project folder: `./deploy.sh install` the first time, th
 ```
 app/
   Actions/{Auth,Admin,Site}/        single-purpose business actions (thin controllers call these)
-  Http/Controllers/Site/            public controllers (HomeController, PageController, NewsletterController, ContactController, ResumeController, RobotsController)
+  Http/Controllers/Site/            public controllers (HomeController, PageController, NewsletterController, ContactController, ResumeController, RegistrationController, RobotsController)
   Http/Controllers/Admin/           admin controllers (+ Admin/Auth for sign-in, 2FA, password flows)
   Http/Middleware/                  SecurityHeaders (CSP nonce), ConfigureAdminSession, idle timeout, …
   Http/Requests/{Site,Admin}/       Form Requests (all validation lives here)
-  Policies/                         AdminPolicy, NewsletterSubscriberPolicy, ContactMessagePolicy, ResumePolicy, ActivityPolicy
+  Policies/                         AdminPolicy, NewsletterSubscriberPolicy, ContactMessagePolicy, ResumePolicy, RegistrationPolicy, ActivityPolicy
   Services/{Auth,Security}/         2FA, lockout, sessions, device alerts, audit logging, spam guard
 config/site.php                     ALL homepage content (text, links, images)
 config/admin.php                    admin path, timeouts, lockout threshold, seed account
@@ -137,11 +137,13 @@ Simple content pages (About, Our Inspiration, Visionary Leader, Vision & Mission
    ```php
    Route::get('/vision', PageController::class)->name('vision');
    ```
-4. **View**: `resources/views/site/vision.blade.php`. Copy `site/inspiration.blade.php` and reuse the components: `x-site.page-hero` (banner and breadcrumb), `x-site.profile-feature` (photo and text), `x-site.about-history` (text and wide photo), `x-site.feature-card` (gold card), `x-site.quote-box` (cream quote), `x-site.icon-callout` (navy icon card; `size="lg"`, `heading="h2"`), `x-site.split-row` (photo beside text with a blue/gold highlight or bullet `points`; `reverse` flips it, `compact` = 16:9 photo for lists), `x-site.principal-message card` (the homepage principal template as a card, fed its own content), `x-site.document-sections` (numbered text sections with bullet, A-B-C or 1-2-3 lists, for rule/policy pages; pair with `x-site.page-hero short` and `<main class="doc-page">`, see `site/admission-rules.blade.php`), `doc-page doc-page-split` + `doc-copy` (text beside an illustration, see `site/app-assistance.blade.php`), `x-site.app-preview` (CSS-only parent-app phone illustration), `x-site.person-card` inside `<ul class="people-grid">` (photo cards with name and one line, rows centred for any count; see `site/alumni.blade.php`), and `x-ui.rich-text` / `RichText::inline` for `**bold**` and `[link text](url)` (only safe links: #, /path, https://, mailto:, tel:). Fonts are self-hosted in `resources/fonts` (Poppins; Roboto for document pages).
+4. **View**: `resources/views/site/vision.blade.php`. Copy `site/inspiration.blade.php` and reuse the components: `x-site.page-hero` (banner and breadcrumb), `x-site.profile-feature` (photo and text), `x-site.about-history` (text and wide photo), `x-site.feature-card` (gold card), `x-site.quote-box` (cream quote), `x-site.icon-callout` (navy icon card; `size="lg"`, `heading="h2"`), `x-site.split-row` (photo beside text with a blue/gold highlight or bullet `points`; `reverse` flips it, `compact` = 16:9 photo for lists), `x-site.principal-message card` (the homepage principal template as a card, fed its own content), `x-site.document-sections` (numbered text sections with bullet, A-B-C or 1-2-3 lists, for rule/policy pages; pair with `x-site.page-hero short` and `<main class="doc-page">`, see `site/admission-rules.blade.php`), `doc-page doc-page-split` + `doc-copy` (text beside an illustration, see `site/app-assistance.blade.php`), `x-site.app-preview` (CSS-only parent-app phone illustration), `x-site.person-card` inside `<ul class="people-grid">` (photo cards with name and one line, rows centred for any count; see `site/alumni.blade.php`), `x-site.disclosure-section` (numbered information or results table; see `site/disclosure.blade.php`), `x-site.erp-heading` and `x-site.erp-cards` (centred heading and icon cards; see `site/school-erp.blade.php`), and `x-ui.rich-text` / `RichText::inline` for `**bold**` and `[link text](url)` (only safe links: #, /path, https://, mailto:, tel:). Fonts are self-hosted in `resources/fonts` (Poppins; Roboto for document pages).
 5. **Navigation**: replace the matching `#` placeholder in `config/site.php` with the literal path (`/vision`). Config can't call `route()` at cache time.
 6. **Tests**: copy `tests/Feature/Site/InspirationPageTest.php`, and add the new section keys to `CMS_SECTIONS` in `tests/Feature/Admin/SiteContentTest.php`.
 
 Any form on a public page must use a Form Request, `@csrf`, a named rate limiter, and the honeypot/time-trap from `SpamGuard` (see `NewsletterController`).
+
+**Google reCAPTCHA** (v2 checkbox) protects the contact, resume and online registration forms once `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` are set in `.env` (then run `php artisan config:cache` in production). Only those pages load Google's scripts. To add it to another form: put `<x-site.recaptcha />` in the form, `use ChecksRecaptcha` in its Form Request, and add the page's route name to `Recaptcha::PAGES`. If Google cannot be reached or the secret key is wrong, forms are still accepted and `recaptcha.unavailable` is written to the security log.
 
 ---
 
@@ -195,7 +197,7 @@ APP_PREVIOUS_KEYS=base64:OLD_KEY_HERE
 php artisan key:generate --force
 php artisan config:cache
 ```
-Laravel decrypts with previous keys and encrypts with the new one. Recovery codes are HMAC-hashed with `APP_KEY`, so after rotation every admin should regenerate them (Security → Regenerate recovery codes). After a reasonable period, remove `APP_PREVIOUS_KEYS`.
+Laravel decrypts with previous keys and encrypts with the new one. Recovery codes are HMAC-hashed with `APP_KEY`, so after rotation every admin should regenerate them (Security → Regenerate recovery codes). Keep the old key in `APP_PREVIOUS_KEYS` as long as registrations saved with it exist (their Aadhaar number and medical history are encrypted); otherwise remove it after a reasonable period.
 
 **Database and mail credentials**: change them at the provider, update `.env`, then run `php artisan config:cache` and `php artisan queue:restart`.
 
@@ -227,13 +229,25 @@ Both are branded HTML emails with a plain-text version: `resources/views/mail/la
 
 Emails need a real mailer: set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` in `.env` (for Gmail: smtp.gmail.com, port 587, and an App Password), (other alerts still use `php artisan queue:work`). With `MAIL_MAILER=log` they are only written to `storage/logs/laravel.log`.
 
-The design's embedded Google Map was replaced by an **Open in Google Maps** button: an embed loads Google's scripts and cookies for every visitor, which the CSP (no third-party content) does not allow.
+The design's embedded Google Map was replaced by an **Open in Google Maps** button: an embed loads Google's scripts and cookies for every visitor, which the CSP does not allow (the only third-party content is reCAPTCHA, on the form pages).
 
 ### Resume form (job applications)
 
 `/resume` works like Contact Us: `ResumeController` → `SubmitResume` → `App\Jobs\SendResumeEmails`. Each application appears in Admin → **Resumes** (search, download, delete with password). The school office (`CONTACT_ADMIN_EMAIL`) gets the details with the file attached, and the applicant gets an automatic reply. The subject list and the reply text are editable under Site content → Resume.
 
-The file (PDF, JPG or PNG, up to 5 MB, `ResumeRequest::MAX_FILE_KILOBYTES`) is stored with a random name in `storage/app/private/resumes`, never under `public/`. The only way to reach it is the admin download, which checks the `resumes.view` permission. Images are re-encoded (`App\Support\ImageSanitizer`, shared with the CMS uploads); PDFs are kept as sent. Deleting an application also deletes its file, but not the copy already emailed to the office.
+The file (PDF, JPG or PNG, up to 5 MB, `ResumeRequest::MAX_FILE_KILOBYTES`) is stored with a random name in `storage/app/private/resumes`, never under `public/`. The only way to reach it is the admin download, which checks the `resumes.view` permission. Images are re-encoded (`App\Support\ImageSanitizer`, shared with the CMS uploads) and stored by `App\Support\PrivateUpload`; PDFs are kept as sent. Deleting an application also deletes its file, but not the copy already emailed to the office.
+
+### Online Registration form (admissions)
+
+`/online-registration` → `RegistrationController` → `SubmitRegistration`. Each request appears in Admin → **Registrations** with a reference number, which is also shown to the parent (the form has no email field, so there is no automatic reply). The class list and texts are editable under Site content → Online Registration.
+
+It holds children's personal data, so:
+- Aadhaar number and medical history are encrypted in the database (with `APP_KEY`: keep old keys in `APP_PREVIOUS_KEYS`, see §6, or they become unreadable).
+- The office email has only name, class, parents and phone numbers; everything else, and the files, stay in the admin panel.
+- `registrations.view` is given to super-admin and editor, not to viewer.
+- Photo and DMC (up to 5 MB each) are in `storage/app/private/registrations`, handled like resume files.
+
+The captcha code on Online Registration comes from the form token (`SpamGuard::code()`) and changes on every page view; it is replaced by reCAPTCHA when that is on. Both forms draw their fields with `x-site.form-field`.
 
 How it works: `config/site.php` holds the defaults and `config/cms.php` is the schema of what is editable. The admin form, validation and saving are all generated from the schema. Saved sections live in the `site_sections` table and are merged over the defaults by `App\Services\Cms\SiteContent`, cached until the next save. All text is escaped on output. Links accept only `#`, `#anchor`, `/path`, `http(s)://`, `mailto:` and `tel:`.
 
@@ -249,7 +263,7 @@ How it works: `config/site.php` holds the defaults and `config/cms.php` is the s
 | Admin auth | `admin` guard only (framework `web` guard removed), password → TOTP (forced enrolment) → forced password change |
 | 2FA | Encrypted secret, replay-protected TOTP, 8 single-use HMAC-hashed recovery codes |
 | Passwords | Argon2id; min 12, mixed case, number, symbol, HIBP `uncompromised()`, last 5 blocked |
-| Brute force | Rate limits (login 5/min email+IP, 2FA 5/min, newsletter 5/h, contact and resume forms 5/h each + 2 auto-replies/h per address, public 60/min, admin 120/min); lockout after 10 failures + email |
+| Brute force | Rate limits (login 5/min email+IP, 2FA 5/min, newsletter 5/h, contact, resume and registration forms 5/h each + 2 auto-replies/h per address, public 60/min, admin 120/min); lockout after 10 failures + email |
 | Sessions | DB driver, encrypted; regenerate on login, invalidate on logout; 30 min idle timeout; separate admin cookie (SameSite=Strict, path-scoped); sessions list and revoke |
 | Re-auth | Password confirmation (15 min) before delete, role/email change, 2FA changes, recovery codes, session revocation |
 | HTTP | Nonce CSP (no unsafe-inline), HSTS, nosniff, XFO DENY, Referrer-Policy, Permissions-Policy, COOP/CORP |

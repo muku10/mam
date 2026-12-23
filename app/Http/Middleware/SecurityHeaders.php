@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Services\Security\Recaptcha;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -17,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SecurityHeaders
 {
+    public function __construct(private readonly Recaptcha $recaptcha) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         $nonce = Vite::useCspNonce(Str::random(32));
@@ -26,7 +29,7 @@ class SecurityHeaders
 
         $headers = $response->headers;
 
-        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy((string) $nonce));
+        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy((string) $nonce, $request->routeIs(...Recaptcha::PAGES) && $this->recaptcha->enabled()));
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -43,7 +46,7 @@ class SecurityHeaders
         return $response;
     }
 
-    private function contentSecurityPolicy(string $nonce): string
+    private function contentSecurityPolicy(string $nonce, bool $withRecaptcha): string
     {
         $script = ["'self'", "'nonce-{$nonce}'"];
         $style = ["'self'", "'nonce-{$nonce}'"];
@@ -59,6 +62,16 @@ class SecurityHeaders
             $connect[] = $ws;
         }
 
+        // Google's reCAPTCHA, only on the pages with a form that uses it.
+        $frame = ["'none'"];
+
+        if ($withRecaptcha) {
+            $script[] = 'https://www.google.com/recaptcha/';
+            $script[] = 'https://www.gstatic.com/recaptcha/';
+            $connect[] = 'https://www.google.com/recaptcha/';
+            $frame = ['https://www.google.com/recaptcha/', 'https://recaptcha.google.com/recaptcha/'];
+        }
+
         $directives = [
             "default-src 'self'",
             'script-src '.implode(' ', $script),
@@ -66,6 +79,7 @@ class SecurityHeaders
             "img-src 'self' data: blob:",
             "font-src 'self'",
             'connect-src '.implode(' ', $connect),
+            'frame-src '.implode(' ', $frame),
             "form-action 'self'",
             "frame-ancestors 'none'",
             "base-uri 'self'",
