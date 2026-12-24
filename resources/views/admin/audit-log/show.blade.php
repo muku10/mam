@@ -17,8 +17,8 @@
         <div class="flex justify-between gap-4"><dt class="text-slate-500">Event</dt><dd class="font-mono">{{ $activity->event }}</dd></div>
         <div class="flex justify-between gap-4"><dt class="text-slate-500">Performed by</dt><dd>{{ $activity->causer?->name ?? 'Anonymous / system' }}</dd></div>
         <div class="flex justify-between gap-4"><dt class="text-slate-500">Subject</dt><dd>{{ $activity->subject_type ? class_basename($activity->subject_type).' #'.$activity->subject_id : '—' }}</dd></div>
-        <div class="flex justify-between gap-4"><dt class="text-slate-500">IP address</dt><dd class="font-mono">{{ $activity->getProperty('ip') ?? '—' }}</dd></div>
-        <div class="gap-4"><dt class="text-slate-500">User agent</dt><dd class="mt-1 break-all text-xs text-slate-600">{{ $activity->getProperty('user_agent') ?? '—' }}</dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-slate-500">IP address</dt><dd class="font-mono">{{ $activity->properties?->get('ip', '—') ?? '—' }}</dd></div>
+        <div class="gap-4"><dt class="text-slate-500">User agent</dt><dd class="mt-1 break-all text-xs text-slate-600">{{ $activity->properties?->get('user_agent', '—') ?? '—' }}</dd></div>
       </dl>
     </x-ui.card>
 

@@ -18,8 +18,6 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
-use Spatie\Activitylog\Actions\LogActivityAction;
-use Spatie\Activitylog\Contracts\Activity as ActivityContract;
 use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
@@ -124,18 +122,14 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureAuditLog(): void
     {
-        // Attach who/where context (IP, user agent) to every activity row.
-        LogActivityAction::beforeLogging(function (ActivityContract $activity): void {
+        Activity::creating(function (Activity $activity): void {
             if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
                 return;
             }
-
-            /** @var Activity $activity */
             $properties = collect($activity->properties ?? []);
-
             $activity->properties = $properties->merge([
-                'ip' => request()->ip(),
-                'user_agent' => Str::limit((string) request()->userAgent(), 255, ''),
+                "ip" => request()->ip(),
+                "user_agent" => Str::limit((string) request()->userAgent(), 255, ""),
             ]);
         });
     }
