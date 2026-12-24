@@ -26,7 +26,7 @@
         <td class="px-4 py-3"><x-ui.badge :variant="str_contains((string) $activity->event, 'failed') || str_contains((string) $activity->event, 'locked') ? 'danger' : 'neutral'" class="font-mono">{{ $activity->event }}</x-ui.badge></td>
         <td class="px-4 py-3 text-slate-700">{{ $activity->description }}</td>
         <td class="px-4 py-3 text-slate-600">{{ $activity->causer?->name ?? '—' }}</td>
-        <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ $activity->getProperty('ip') }}</td>
+        <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ $activity->properties?->get('ip', '—') ?? '—' }}</td>
         <td class="px-4 py-3 text-right"><a href="{{ route('admin.audit-log.show', $activity) }}" class="text-sm font-medium text-navy hover:underline">Details</a></td>
       </tr>
     @endforeach
