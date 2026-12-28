@@ -6,6 +6,7 @@
 import './loader';
 import './accordion';
 import './gallery';
+import './animations';
 
 const menuButton = document.getElementById('menuButton');
 const mobileMenu = document.getElementById('mobileMenu');
@@ -76,30 +77,11 @@ if (menuButton && mobileMenu) {
     mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 }
 
-document.querySelectorAll('main > section:not(:first-child), footer').forEach((section) => section.classList.add('reveal'));
 // Homepage cards only: inner pages use <article> for plain text columns,
 // which must not lift or cast a shadow on hover.
-document.querySelectorAll('article').forEach((card, index) => {
-    if (card.closest('.inner-content, .doc-page, .erp-page')) return;
-    card.classList.add('interactive-card');
-    if (!card.classList.contains('reveal')) card.classList.add('reveal');
-    // CSSOM assignment (not a style attribute), permitted by the strict CSP.
-    card.style.transitionDelay = `${Math.min(index % 4, 3) * 90}ms`;
+document.querySelectorAll('article').forEach((card) => {
+    if (!card.closest('.inner-content, .doc-page, .erp-page')) card.classList.add('interactive-card');
 });
-
-const revealItems = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-        });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
-    revealItems.forEach((item) => revealObserver.observe(item));
-} else {
-    revealItems.forEach((item) => item.classList.add('is-visible'));
-}
 
 // File inputs: refuse an oversized file before uploading it (the server checks again).
 document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) => {

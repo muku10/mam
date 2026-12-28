@@ -40,14 +40,29 @@ it('renders the contact page with the form, details and a map link', function ()
         ->assertSee('href="mailto:samrala.mam@gmail.com"', false)
         ->assertSee('Chandigarh Road Bondli')
         ->assertSee('rel="noopener noreferrer"', false)
-        ->assertDontSee('<iframe', false);
+        ->assertSee('src="https://www.google.com/maps?q=Max+Arthur+Macauliffe+Public+School%2C+Samrala&amp;output=embed"', false);
 });
 
-it('keeps the strict CSP (no third-party frames)', function (): void {
+it('allows only the Google map as a frame, on this page only', function (): void {
     $csp = $this->get('/contact')->headers->get('Content-Security-Policy');
 
-    expect($csp)->toContain("default-src 'self'")->not->toContain('google');
+    expect($csp)->toContain('frame-src https://www.google.com/maps https://www.google.com/maps/;')
+        ->toContain("script-src 'self' 'nonce-")
+        ->and($this->get('/about')->headers->get('Content-Security-Policy'))->toContain("frame-src 'none'");
 });
+
+it('lets the admin change the place on the map or hide the map', function (?string $place, string $expected, bool $shown): void {
+    actingAsAdmin(createAdmin('editor'))->put(adminUrl('content/contact_page'), [
+        'content' => array_merge(config('site.contact_page'), ['map_place' => $place, 'reply_text' => 'Thank you.']),
+    ])->assertSessionHasNoErrors();
+
+    $response = $this->get('/contact')->assertOk()->assertSee('Open in Google Maps');
+    $shown ? $response->assertSee($expected, false) : $response->assertDontSee($expected, false);
+})->with([
+    'coordinates' => ['30.8361, 76.1933', 'maps?q=30.8361%2C+76.1933&amp;output=embed"', true],
+    'markup stays inside the address' => ['"><script>x&output=y', 'maps?q=%22%3E%3Cscript%3Ex%26output%3Dy&amp;output=embed"', true],
+    'empty hides it' => ['', '<iframe', false],
+]);
 
 it('links Contact Us from the School menu', function (): void {
     $this->get('/contact')->assertSee('<a href="/contact" class="active" aria-current="page">Contact Us</a>', false);

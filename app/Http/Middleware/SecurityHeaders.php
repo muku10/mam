@@ -30,7 +30,7 @@ class SecurityHeaders
 
         $headers = $response->headers;
 
-        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy((string) $nonce, $request->routeIs(...Recaptcha::PAGES) && $this->recaptcha->enabled()));
+        $headers->set('Content-Security-Policy', $this->contentSecurityPolicy((string) $nonce, $request->routeIs(...Recaptcha::PAGES) && $this->recaptcha->enabled(), $request->routeIs('contact')));
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -47,7 +47,7 @@ class SecurityHeaders
         return $response;
     }
 
-    private function contentSecurityPolicy(string $nonce, bool $withRecaptcha): string
+    private function contentSecurityPolicy(string $nonce, bool $withRecaptcha, bool $withMap): string
     {
         $script = ["'self'", "'nonce-{$nonce}'"];
         $style = ["'self'", "'nonce-{$nonce}'"];
@@ -71,6 +71,11 @@ class SecurityHeaders
             $script[] = 'https://www.gstatic.com/recaptcha/';
             $connect[] = 'https://www.google.com/recaptcha/';
             $frame = ['https://www.google.com/recaptcha/', 'https://recaptcha.google.com/recaptcha/'];
+        }
+
+        // The Google map on the Contact page; it runs inside its own frame.
+        if ($withMap) {
+            $frame = [...array_diff($frame, ["'none'"]), 'https://www.google.com/maps', 'https://www.google.com/maps/'];
         }
 
         $directives = [

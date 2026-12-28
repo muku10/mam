@@ -693,6 +693,7 @@ return [
                 'phone_display' => ['type' => 'text', 'label' => 'Phone (shown)', 'max' => 40],
                 'phone_href' => ['type' => 'url', 'label' => 'Phone link', 'help' => 'Format: tel:+918283822326'],
                 'map_url' => ['type' => 'url', 'label' => 'Google Maps link', 'help' => 'Opened by the “Open in Google Maps” button.'],
+                'map_place' => ['type' => 'text', 'label' => 'Place shown on the map', 'required' => false, 'max' => 200, 'help' => 'What you would type in Google Maps: the school’s name and town, or exact coordinates such as 30.8361, 76.1933. Leave empty to hide the map.'],
                 'reply_text' => ['type' => 'paragraphs', 'label' => 'Automatic reply email – message', 'max' => 2000, 'help' => 'Emailed to the visitor after "Dear {first name},". Leave a blank line between paragraphs. The reference number, phone, email and address are added automatically.'],
                 'reply_signoff' => ['type' => 'text', 'label' => 'Automatic reply email – signed by', 'max' => 80],
             ],

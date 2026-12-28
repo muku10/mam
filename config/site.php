@@ -522,6 +522,7 @@ return [
         'phone_display' => '+918283822326',
         'phone_href' => 'tel:+918283822326',
         'map_url' => 'https://www.google.com/maps/search/?api=1&query=Max+Arthur+Macauliffe+Public+School+Samrala',
+        'map_place' => 'Max Arthur Macauliffe Public School, Samrala',
         // Automatic reply emailed to the visitor (after "Dear {first name},").
         'reply_text' => [
             'Thank you for contacting Max Arthur Macauliffe Public School. This email confirms that your message has reached our school office.',

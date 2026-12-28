@@ -247,7 +247,7 @@ Both are branded HTML emails with a plain-text version: `resources/views/mail/la
 
 Emails need a real mailer: set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` in `.env` (for Gmail: smtp.gmail.com, port 587, and an App Password), (other alerts still use `php artisan queue:work`). With `MAIL_MAILER=log` they are only written to `storage/logs/laravel.log`.
 
-The design's embedded Google Map was replaced by an **Open in Google Maps** button: an embed loads Google's scripts and cookies for every visitor, which the CSP does not allow (the only third-party content is reCAPTCHA, on the form pages).
+The page shows an embedded Google map above an **Open in Google Maps** button. The place is plain text (Admin → Site content → Contact Us, “Place shown on the map”; empty hides the map). The CSP allows the frame on this page only, and it loads when the visitor scrolls near it. Google may then set cookies in that frame.
 
 ### Resume form (job applications)
 

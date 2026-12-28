@@ -14,7 +14,7 @@
       <div><x-ui.section-heading :eyebrow="$academics['eyebrow']" :title="$academics['title']" :subtitle="$academics['text']" subtitle-class="mt-4 max-w-3xl text-black/65" /></div>
       <x-ui.button variant="gold" :href="$academics['cta']['url']" class="self-start md:self-auto">{{ $academics['cta']['label'] }}</x-ui.button>
     </div>
-    <div class="reveal mt-14 grid border-y border-[#9e7d354d] md:grid-cols-2 xl:grid-cols-4">
+    <div class="mt-14 grid border-y border-[#9e7d354d] md:grid-cols-2 xl:grid-cols-4">
       @foreach ($academics['stages'] as $stage)
         <x-site.stage-card :number="$stage['number']" :title="$stage['title']" :text="$stage['text']" :url="$stage['url']" :class="$positions[$loop->index % 4]" />
       @endforeach

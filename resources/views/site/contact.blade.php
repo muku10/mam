@@ -62,8 +62,11 @@
       <div><img src="{{ asset('images/site/icon-location.svg') }}" alt="" /><p><b>Address</b><span>{{ $contact['address'] }}</span></p></div>
     </aside>
 
-    {{-- No embedded Google map: it would load Google's scripts and cookies on every visit (see README). --}}
     <div class="contact-map">
+      {{-- The address is built here from plain text, so the admin can never embed another site. Lazy: Google loads only near the map. --}}
+      @if (filled($page['map_place'] ?? null))
+        <div class="contact-map-frame"><iframe src="https://www.google.com/maps?{{ http_build_query(['q' => $page['map_place'], 'output' => 'embed']) }}" title="Map showing {{ $site['name'] }}" loading="lazy" allowfullscreen></iframe></div>
+      @endif
       <img src="{{ asset('images/site/icon-location.svg') }}" alt="" />
       <p><b>{{ $site['name'] }}</b><span>{{ $contact['address'] }}</span></p>
       <a href="{{ $page['map_url'] }}" class="gold-button" target="_blank" rel="noopener noreferrer">Open in Google Maps<span class="sr-only"> (opens in a new tab)</span></a>
