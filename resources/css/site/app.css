@@ -623,3 +623,101 @@ button:disabled { cursor:not-allowed; }
 .contact-form .recaptcha-field { margin:0; }
 .recaptcha-field .form-error { margin:6px 0 0; }
 @media (max-width: 360px) { .recaptcha-field .g-recaptcha { transform:scale(.84); transform-origin:0 0; } }
+
+/* ---------- Gallery page: category pills, one photo grid per category and lightbox ---------- */
+.gallery-page { padding:clamp(56px,6vw,100px) 0 clamp(72px,8vw,130px); animation:page-in .7s cubic-bezier(.2,.7,.2,1) both; }
+.gallery-intro { margin-bottom:clamp(28px,3vw,44px); }
+.gallery-empty { padding:70px 24px; border-radius:20px; background:#f8f4e9; color:#071f3d; text-align:center; }
+.gallery-filters { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:clamp(24px,2.6vw,38px); }
+.gallery-filter { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 20px; border:1px solid rgb(194 143 30 / .35); border-radius:999px; background:#fff; color:#071f3d; font-family:"Poppins:Medium",sans-serif; font-size:14px; white-space:nowrap; }
+.gallery-filter:hover { border-color:#c28f1e; background:#f8f0df; opacity:1; transform:translateY(-2px); }
+.gallery-filter[aria-current] { border-color:transparent; background:linear-gradient(100deg,#e0ba63,#c28f1e); color:#111; box-shadow:0 8px 20px rgb(124 83 11 / .18); }
+.gallery-filter-count { min-width:24px; padding:2px 7px; border-radius:999px; background:#f8f0df; color:#7c5b14; font-size:11px; line-height:1.5; text-align:center; }
+.gallery-filter[aria-current] .gallery-filter-count { background:rgb(255 255 255 / .55); color:#111; }
+.gallery-section + .gallery-section { margin-top:clamp(44px,4.6vw,76px); }
+.gallery-section[hidden], .gallery-tile[hidden], .gallery-more[hidden] { display:none; }
+.gallery-heading { display:flex; align-items:center; gap:22px; margin:0 0 22px; color:#071f3d; font-family:"Poppins:Medium",sans-serif; font-size:clamp(22px,2vw,32px); line-height:1.25; }
+.gallery-heading::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,rgb(194 143 30 / .55),transparent); }
+/* Rows of equal height; every photo is as wide as its shape needs (--r = width / height) and full rows stretch to the edge. */
+.gallery-grid { --row:clamp(230px,19vw,320px); display:flex; flex-wrap:wrap; gap:16px; margin:0; padding:0; list-style:none; }
+.gallery-grid::after { content:""; flex:100000 1 0; }
+.gallery-tile { --r:1.45; flex:calc(var(--r) * 100) 1 calc(var(--r) * var(--row)); min-width:0; height:var(--row); }
+.gallery-tile-tall { --r:.72; }
+.gallery-tile-square { --r:1; }
+.gallery-tile-wide { --r:1.78; }
+.gallery-tile.is-entering { animation:tile-in .45s cubic-bezier(.2,.7,.2,1) both; }
+.gallery-tile a { position:relative; display:block; height:100%; overflow:hidden; border-radius:18px; background:#e9f0f9; box-shadow:0 7px 18px rgb(7 31 61 / .08); transition:box-shadow .4s ease, transform .4s cubic-bezier(.2,.7,.2,1); }
+.gallery-tile img { width:100%; height:100%; object-fit:cover; transition:transform .8s cubic-bezier(.2,.7,.2,1), filter .6s ease; }
+/* Navy shade, then a gold frame drawn inside the photo. */
+.gallery-tile a::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(to top, rgb(0 29 56 / .88), rgb(7 31 61 / .28) 50%, transparent 78%); opacity:0; transition:opacity .4s ease; }
+.gallery-tile a::after { content:""; position:absolute; inset:12px; z-index:2; border:1px solid rgb(224 186 99 / .85); border-radius:11px; opacity:0; transform:scale(1.05); transition:opacity .4s ease, transform .5s cubic-bezier(.2,.7,.2,1); pointer-events:none; }
+.gallery-tile-copy { position:absolute; right:28px; bottom:26px; left:28px; z-index:3; display:grid; gap:3px; opacity:0; transform:translateY(16px); transition:opacity .35s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
+.gallery-tile-category { color:#e0ba63; font-size:12px; }
+.gallery-tile-title { color:#fff; font-family:"Poppins:Medium",sans-serif; font-size:18px; line-height:1.3; }
+.gallery-tile-zoom { position:absolute; top:26px; right:26px; z-index:3; display:grid; width:42px; height:42px; place-items:center; border-radius:50%; background:linear-gradient(100deg,#e0ba63,#c28f1e); color:#071f3d; opacity:0; transform:scale(.6); transition:opacity .3s ease, transform .4s cubic-bezier(.2,.7,.2,1); }
+.gallery-tile-zoom svg { width:18px; height:18px; }
+.gallery-tile a:focus-visible::before, .gallery-tile a:focus-visible::after, .gallery-tile a:focus-visible .gallery-tile-copy, .gallery-tile a:focus-visible .gallery-tile-zoom { opacity:1; transform:none; }
+@media (hover: hover) {
+  .gallery-tile a:hover { opacity:1; transform:translateY(-4px); box-shadow:0 22px 44px rgb(7 31 61 / .22); }
+  .gallery-tile a:hover img { transform:scale(1.07); filter:saturate(1.1); }
+  .gallery-tile a:hover::before, .gallery-tile a:hover::after, .gallery-tile a:hover .gallery-tile-copy, .gallery-tile a:hover .gallery-tile-zoom { opacity:1; transform:none; }
+}
+/* Touch screens have no hover: keep the caption readable. */
+@media (hover: none) {
+  .gallery-tile a:hover { opacity:1; transform:none; }
+  .gallery-tile a::before { opacity:.8; }
+  .gallery-tile-copy { opacity:1; transform:none; }
+}
+.gallery-more { margin-top:44px; text-align:center; }
+@keyframes tile-in { from { opacity:0; transform:scale(.95); } to { opacity:1; transform:none; } }
+
+html:has(.lightbox[open]) { overflow:hidden; }
+.lightbox { position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:transparent; color:#fff; }
+.lightbox[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; animation:lightbox-in .25s ease-out; }
+.lightbox::backdrop { background:rgb(0 20 40 / .94); backdrop-filter:blur(14px); }
+.lightbox-bar { display:flex; align-items:center; justify-content:space-between; padding:16px clamp(14px,2vw,28px); }
+.lightbox-counter { margin:0; color:rgb(255 255 255 / .75); font-size:14px; font-variant-numeric:tabular-nums; }
+.lightbox-button { display:grid; width:48px; height:48px; flex:none; place-items:center; border:1px solid rgb(255 255 255 / .25); border-radius:50%; background:rgb(7 31 61 / .7); color:#fff; }
+.lightbox-button[hidden] { display:none; }
+.lightbox-button svg { width:22px; height:22px; }
+.lightbox-button:hover { border-color:transparent; background:linear-gradient(100deg,#e0ba63,#c28f1e); color:#071f3d; opacity:1; }
+.lightbox-prev, .lightbox-next { position:absolute; top:50%; z-index:2; margin-top:-24px; }
+.lightbox-prev { left:clamp(14px,2vw,28px); }
+.lightbox-next { right:clamp(14px,2vw,28px); }
+.lightbox-stage { position:relative; display:grid; min-height:0; grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:center; padding:0 clamp(14px,7vw,110px); touch-action:pan-y pinch-zoom; }
+.lightbox-stage img { max-width:100%; max-height:100%; border-radius:12px; object-fit:contain; box-shadow:0 24px 70px rgb(0 0 0 / .45); transition:opacity .25s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
+.lightbox-stage.is-loading img { opacity:0; transform:scale(.98); }
+.lightbox-spinner { position:absolute; top:50%; left:50%; width:38px; height:38px; margin:-19px 0 0 -19px; border:3px solid rgb(255 255 255 / .2); border-top-color:#e0ba63; border-radius:50%; opacity:0; }
+.lightbox-stage.is-loading .lightbox-spinner { opacity:1; animation:lightbox-spin .8s linear infinite; }
+.lightbox-error { position:absolute; margin:0; }
+.lightbox-caption { display:grid; gap:2px; min-height:88px; align-content:center; padding:14px 20px max(18px, env(safe-area-inset-bottom)); text-align:center; }
+.lightbox-category { color:#e0ba63; font-size:13px; }
+.lightbox-title { font-family:"Poppins:Medium",sans-serif; font-size:18px; line-height:1.35; }
+.lightbox-description { max-width:760px; max-height:22vh; margin:4px auto 0; overflow-y:auto; color:rgb(255 255 255 / .8); font-size:14px; line-height:1.55; white-space:pre-line; }
+.lightbox-description:empty { display:none; }
+@keyframes lightbox-in { from { opacity:0; } to { opacity:1; } }
+@keyframes lightbox-spin { to { transform:rotate(360deg); } }
+@media (max-width: 820px) {
+  /* One scrolling row of pills instead of several lines. */
+  .gallery-filters { flex-wrap:nowrap; margin-inline:-14px; padding:4px 14px 12px; overflow-x:auto; scrollbar-width:none; }
+  .gallery-filters::-webkit-scrollbar { display:none; }
+  .gallery-filter { flex:none; min-height:44px; padding:0 16px; font-size:13px; }
+  .gallery-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:clamp(150px,46vw,320px); gap:10px; }
+  .gallery-grid::after { display:none; }
+  .gallery-tile { height:auto; }
+  .gallery-heading { gap:14px; margin-bottom:14px; }
+  .gallery-tile a { border-radius:14px; }
+  .gallery-tile-zoom { display:none; }
+  .gallery-tile-copy { right:14px; bottom:12px; left:14px; }
+  .gallery-tile-category { font-size:11px; }
+  .gallery-tile-title { font-size:14px; }
+  .lightbox-stage { padding:0 10px; }
+  .lightbox-prev, .lightbox-next { top:auto; bottom:max(20px, env(safe-area-inset-bottom)); margin:0; }
+  .lightbox-caption { padding-inline:76px; }
+  .lightbox-title { font-size:15px; }
+  .lightbox-description { font-size:13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-page { animation:none; }
+  .gallery-tile a:hover, .gallery-tile a:hover img { transform:none; }
+}

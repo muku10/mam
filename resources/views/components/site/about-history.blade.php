@@ -4,5 +4,5 @@
   @foreach ($history['paragraphs'] as $paragraph)
     <p><x-ui.rich-text :text="$paragraph" /></p>
   @endforeach
-  <img class="wide-photo" src="{{ asset($history['image']) }}" alt="{{ $history['image_alt'] }}" loading="lazy" />
+  <img class="wide-photo" src="{{ \App\Support\SiteImage::url($history['image']) }}" alt="{{ $history['image_alt'] }}" loading="lazy" />
 </section>

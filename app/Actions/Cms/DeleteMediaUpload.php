@@ -9,8 +9,8 @@ use App\Models\SiteSection;
 use App\Rules\SiteImagePath;
 use App\Services\Cms\SiteContent;
 use App\Services\Security\AuditLogger;
+use App\Support\SiteImage;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Deletes one CMS upload from the Media page. Every section that still uses
@@ -51,7 +51,7 @@ final class DeleteMediaUpload
             return $changed;
         });
 
-        Storage::disk('public')->delete(substr($path, strlen('storage/')));
+        SiteImage::disk()->delete(substr($path, strlen('storage/')));
         $this->content->forget();
 
         $this->audit->log('media.deleted', 'Image deleted: '.basename($path), causer: $actor, properties: [

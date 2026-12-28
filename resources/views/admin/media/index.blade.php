@@ -36,8 +36,8 @@
         <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           @foreach ($section['items'] as $item)
             <li class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white" data-media-tile data-media-name="{{ strtolower($item['name']) }}">
-              <a href="{{ asset($item['path']) }}" target="_blank" rel="noopener" class="block bg-slate-50" title="Open full size">
-                <img src="{{ asset($item['path']) }}" alt="" loading="lazy" @class(['h-40 w-full', 'object-cover' => ! $item['svg'], 'object-contain p-6' => $item['svg']]) />
+              <a href="{{ \App\Support\SiteImage::url($item['path']) }}" target="_blank" rel="noopener" class="block bg-slate-50" title="Open full size">
+                <img src="{{ \App\Support\SiteImage::url($item['path']) }}" alt="" loading="lazy" @class(['h-40 w-full', 'object-cover' => ! $item['svg'], 'object-contain p-6' => $item['svg']]) />
               </a>
               <div class="flex flex-1 flex-col gap-2 p-3 text-sm">
                 <p class="truncate font-medium text-slate-900" title="{{ $item['name'] }}">{{ $item['name'] }}</p>

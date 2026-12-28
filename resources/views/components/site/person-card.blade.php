@@ -4,7 +4,7 @@
 --}}
 @props(['photo', 'name', 'text' => ''])
 <li {{ $attributes->merge(['class' => 'person-card']) }}>
-  <img src="{{ asset($photo) }}" alt="{{ $name }}" loading="lazy" decoding="async" />
+  <img src="{{ \App\Support\SiteImage::url($photo) }}" alt="{{ $name }}" loading="lazy" decoding="async" />
   <div class="person-card-copy">
     <h2>{{ $name }}</h2>
     @if ($text !== '')

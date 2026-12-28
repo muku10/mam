@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -87,6 +88,11 @@ Route::middleware(['auth:admin', 'admin.idle', 'admin.valid'])->group(function (
         // Media library: view every image, delete uploads.
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::delete('media/{file}', [MediaController::class, 'destroy'])->middleware('admin.confirm')->where('file', '[A-Za-z0-9_-]{1,100}\.(jpe?g|png|webp)')->name('media.destroy');
+
+        // Gallery page: one form with every category and its photos
+        Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
+        Route::put('gallery', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::post('gallery/photos', [GalleryController::class, 'upload'])->name('gallery.photos.store');
 
         // Contact Us messages inbox
         Route::get('messages', [ContactMessageController::class, 'index'])->name('messages.index');

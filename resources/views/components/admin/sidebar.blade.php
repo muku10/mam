@@ -10,6 +10,7 @@
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => '◧', 'show' => true],
         ['label' => 'Site content', 'route' => 'admin.content.index', 'active' => 'admin.content.*', 'icon' => '✎', 'show' => $admin?->can('viewAny', \App\Models\SiteSection::class), 'children' => 'content'],
         ['label' => 'Media', 'route' => 'admin.media.index', 'active' => 'admin.media.*', 'icon' => '▣', 'show' => $admin?->can('viewAny', \App\Models\SiteSection::class)],
+        ['label' => 'Gallery', 'route' => 'admin.gallery.index', 'active' => 'admin.gallery.*', 'icon' => '❏', 'show' => $admin?->can('viewAny', \App\Models\GalleryCategory::class)],
         ['label' => 'Messages', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*', 'icon' => '✆', 'show' => $canMessages, 'badge' => $unreadMessages],
         ['label' => 'Registrations', 'route' => 'admin.registrations.index', 'active' => 'admin.registrations.*', 'icon' => '✚', 'show' => $canRegistrations, 'badge' => $newRegistrations],
         ['label' => 'Resumes', 'route' => 'admin.resumes.index', 'active' => 'admin.resumes.*', 'icon' => '▤', 'show' => $canResumes, 'badge' => $newResumes],

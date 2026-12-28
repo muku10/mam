@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Services\Security\Recaptcha;
+use App\Support\SiteImage;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -76,7 +77,7 @@ class SecurityHeaders
             "default-src 'self'",
             'script-src '.implode(' ', $script),
             'style-src '.implode(' ', $style),
-            "img-src 'self' data: blob:",
+            rtrim("img-src 'self' data: blob: ".SiteImage::remoteOrigin()),
             "font-src 'self'",
             'connect-src '.implode(' ', $connect),
             'frame-src '.implode(' ', $frame),

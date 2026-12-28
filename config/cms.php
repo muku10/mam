@@ -98,9 +98,17 @@ return [
 
     // Uploaded images: public disk folder, longest side after resizing, max upload size (KB).
     'uploads' => [
+        // Disk for uploaded images: "public" (this server) or "wasabi" (the bucket).
+        'disk' => env('UPLOADS_DISK', 'public'),
         'directory' => 'cms',
         'max_dimension' => 2400,
         'max_kilobytes' => 8192,
+    ],
+
+    // Resumes and admission documents: "local" (private folder on this server)
+    // or "wasabi" (private folder of the bucket).
+    'documents' => [
+        'disk' => env('DOCUMENTS_DISK', 'local'),
     ],
 
     /*
@@ -120,6 +128,7 @@ return [
         'admission_rules' => ['menu' => 'Admission Rules', 'label' => 'Admission Rules page', 'route' => 'admission-rules'],
         'app_assistance' => ['menu' => 'App Assistance', 'label' => 'App Assistance page', 'route' => 'app-assistance'],
         'alumni' => ['menu' => 'Alumni', 'label' => 'Alumni page', 'route' => 'alumni'],
+        'gallery_page' => ['menu' => 'Gallery', 'label' => 'Gallery page', 'route' => 'gallery'],
         'contact_us' => ['menu' => 'Contact Us', 'label' => 'Contact Us page', 'route' => 'contact'],
         'resume' => ['menu' => 'Resume', 'label' => 'Resume page', 'route' => 'resume'],
         'registration' => ['menu' => 'Online Registration', 'label' => 'Online Registration page', 'route' => 'registration'],
@@ -596,6 +605,28 @@ return [
                     ],
                 ],
             ],
+        ],
+
+        /* ---------------- Gallery page (/gallery); photos: Admin → Gallery ---------------- */
+
+        'gallery_page' => [
+            'label' => 'Gallery page – banner & SEO',
+            'description' => 'Banner image and title at the top of the Gallery page.',
+            'group' => 'gallery_page',
+            'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Page title', 'max' => 80],
+                'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+                'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+                'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+            ],
+        ],
+
+        'gallery_intro' => [
+            'label' => 'Gallery page – Heading',
+            'description' => 'Heading and text above the photos. Add categories and photos under Gallery in the sidebar.',
+            'group' => 'gallery_page',
+            'toggleable' => true,
+            'fields' => $heading,
         ],
 
         /* ---------------- Contact Us page (/contact) ---------------- */

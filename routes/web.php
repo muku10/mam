@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\GalleryController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\PageController;
@@ -34,6 +35,7 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('/online-registration', PageController::class)->name('registration');
     Route::get('/mandatory-public-disclosure', PageController::class)->name('disclosure');
     Route::get('/school-erp-software', PageController::class)->name('school-erp');
+    Route::get('/gallery', GalleryController::class)->name('gallery');
     Route::get('/robots.txt', RobotsController::class)->name('robots');
 });
 

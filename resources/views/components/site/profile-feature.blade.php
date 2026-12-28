@@ -5,7 +5,7 @@
 --}}
 @props(['profile'])
 <div {{ $attributes->merge(['class' => 'feature-row']) }}>
-  <img class="portrait" src="{{ asset($profile['image']) }}" alt="{{ $profile['image_alt'] }}" />
+  <img class="portrait" src="{{ \App\Support\SiteImage::url($profile['image']) }}" alt="{{ $profile['image_alt'] }}" />
   <article>
     <h2>{{ $profile['title'] }}</h2>
     @foreach ($profile['paragraphs'] as $paragraph)

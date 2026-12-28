@@ -8,6 +8,6 @@
     @endforeach
   </div>
   @if ($icon)
-    <img src="{{ asset($icon) }}" alt="" />
+    <img src="{{ \App\Support\SiteImage::url($icon) }}" alt="" />
   @endif
 </section>

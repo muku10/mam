@@ -71,6 +71,7 @@ return [
             ['label' => 'Admission Rules', 'url' => '/admission-rules'],
             ['label' => 'App Assistance', 'url' => '/app-assistance'],
             ['label' => 'Alumni', 'url' => '/alumni'],
+            ['label' => 'Gallery', 'url' => '/gallery'],
             ['label' => 'Contact Us', 'url' => '/contact'],
         ],
         'main' => [
@@ -172,7 +173,7 @@ return [
         'eyebrow' => 'School gallery',
         'title' => ['Learning through every stage'],
         'text' => 'A curriculum guided by CBSE requirements and enriched through participation, inquiry and practical learning.',
-        'cta' => ['label' => 'View All Galleries', 'url' => '#'],
+        'cta' => ['label' => 'View All Galleries', 'url' => '/gallery'],
         'images' => [
             ['src' => 'images/site/gallery-1.jpg', 'alt' => 'Students learning together'],
             ['src' => 'images/site/gallery-2.jpg', 'alt' => 'Student at a school activity'],
@@ -484,6 +485,20 @@ return [
         ],
     ],
 
+    // Gallery page (/gallery). The photos and categories are in the database (Admin → Gallery).
+    'gallery_page' => [
+        'title' => 'Gallery',
+        'meta_description' => 'Photos of classrooms, activities and campus life at Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/campus-life.jpg',
+        'image_alt' => 'Campus life at Max Arthur Macauliffe Public School',
+    ],
+
+    'gallery_intro' => [
+        'eyebrow' => 'School gallery',
+        'title' => ['Moments from our school'],
+        'text' => 'A look at everyday learning, activities and celebrations. Choose a category, or open a photo to see it larger.',
+    ],
+
     /*
     |----------------------------------------------------------------------
     | Contact Us page (/contact)
@@ -764,6 +779,7 @@ return [
                     ['label' => 'History of School', 'url' => '/about'],
                     ['label' => 'Why Choose us', 'url' => '/about'],
                     ['label' => 'School profile', 'url' => '/about'],
+                    ['label' => 'Gallery', 'url' => '/gallery'],
                 ],
             ],
         ],

@@ -13,7 +13,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Admission requests from the public Online Registration form. */
@@ -51,7 +50,7 @@ class RegistrationController extends Controller
     {
         Gate::authorize('view', $registration);
 
-        $disk = Storage::disk(PrivateUpload::DISK);
+        $disk = PrivateUpload::disk();
         $path = $registration->filePath($file);
         abort_if($path === null || ! $disk->exists($path), 404);
 

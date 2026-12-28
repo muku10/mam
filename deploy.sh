@@ -226,7 +226,7 @@ deploy() {
   [[ -f public/build/manifest.json ]] || die "public/build/manifest.json is missing. Build the assets (npm ci && npm run build) and upload public/build."
 
   step "Storage folders and permissions"
-  mkdir -p storage/app/private storage/app/public/cms storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
+  mkdir -p storage/app/private storage/app/public/cms storage/app/public/gallery storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
   find storage bootstrap/cache -type d -exec chmod 775 {} + 2>/dev/null || true
   find storage bootstrap/cache -type f -exec chmod 664 {} + 2>/dev/null || true
   if [[ -n "${WEB_USER:-}" ]]; then
@@ -256,6 +256,11 @@ deploy() {
   "$PHP" artisan optimize
   "$PHP" artisan cache:clear >/dev/null    # also refreshes the cached homepage content
   ok "Config, routes, views and events cached"
+
+  if [[ "$(env_get UPLOADS_DISK)" == "wasabi" ]]; then
+    step "Design photos on Wasabi"
+    "$PHP" artisan cms:copy-uploads-to-wasabi --design-only --no-interaction || die "Could not copy the design photos to Wasabi. Check the WASABI_* values in .env."
+  fi
 
   step "Restarting queue workers"
   "$PHP" artisan queue:restart >/dev/null
@@ -321,7 +326,7 @@ reminders() {
    Scheduler (prunes audit log and failed jobs) — crontab -e for ${WEB_USER:-www-data}:
        * * * * * $PHP $APP_DIR/artisan schedule:run >> /dev/null 2>&1
 
-   Backups: the database AND $APP_DIR/storage/app/public/cms (uploaded images) AND
+   Backups: the database AND $APP_DIR/storage/app/public (uploaded images) AND
    $APP_DIR/storage/app/private (resumes, admission documents) AND .env.
    Full list: PRODUCTION_CHECKLIST.md
 EOF

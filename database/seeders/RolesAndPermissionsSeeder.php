@@ -19,6 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'super-admin' => [
             'dashboard.view',
             'content.view', 'content.update',
+            'gallery.view', 'gallery.update', 'gallery.delete',
             'admins.view', 'admins.create', 'admins.update', 'admins.delete',
             'subscribers.view', 'subscribers.delete',
             'messages.view', 'messages.delete',
@@ -29,6 +30,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'editor' => [
             'dashboard.view',
             'content.view', 'content.update',
+            'gallery.view', 'gallery.update', 'gallery.delete',
             'subscribers.view', 'subscribers.delete',
             'messages.view', 'messages.delete',
             'resumes.view', 'resumes.delete',
@@ -37,6 +39,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'viewer' => [
             'dashboard.view',
             'content.view',
+            'gallery.view',
             'subscribers.view',
             'messages.view',
             'resumes.view',

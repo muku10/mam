@@ -6,7 +6,7 @@
 --}}
 @props(['row', 'reverse' => false, 'tone' => 'blue', 'compact' => false])
 <section {{ $attributes->class(['split-row', 'reverse' => $reverse, 'split-row-compact' => $compact]) }}>
-  <img src="{{ asset($row['image']) }}" alt="{{ $row['image_alt'] }}" loading="lazy" />
+  <img src="{{ \App\Support\SiteImage::url($row['image']) }}" alt="{{ $row['image_alt'] }}" loading="lazy" />
   <article>
     <h2>{{ $row['title'] }}</h2>
     @if (filled($row['highlight'] ?? null))

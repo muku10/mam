@@ -48,6 +48,44 @@ return [
             'report' => false,
         ],
 
+        // Uploaded site images, when UPLOADS_DISK=wasabi. Private: pages use signed links.
+        'wasabi' => [
+            'driver' => 's3',
+            'key' => env('WASABI_ACCESS_KEY_ID'),
+            'secret' => env('WASABI_SECRET_ACCESS_KEY'),
+            'region' => env('WASABI_REGION', 'ap-southeast-1'),
+            'bucket' => env('WASABI_BUCKET', 'schooldeeds-mam'),
+            'endpoint' => 'https://s3.'.env('WASABI_REGION', 'ap-southeast-1').'.wasabisys.com',
+            // One folder per environment: the CMS deletes images its own database
+            // does not use, so a local copy must never share the live folder.
+            'root' => env('WASABI_FOLDER') ?: env('APP_ENV', 'production'),
+            'visibility' => 'private',
+            // File names are random and never reused.
+            'options' => ['CacheControl' => 'public, max-age=31536000, immutable'],
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => false,
+            'report' => true,
+        ],
+
+        // Resumes and admission documents, when DOCUMENTS_DISK=wasabi. Personal data:
+        // never linked, only sent to signed-in admins through this website.
+        'wasabi_documents' => [
+            'driver' => 's3',
+            'key' => env('WASABI_ACCESS_KEY_ID'),
+            'secret' => env('WASABI_SECRET_ACCESS_KEY'),
+            'region' => env('WASABI_REGION', 'ap-southeast-1'),
+            'bucket' => env('WASABI_BUCKET', 'schooldeeds-mam'),
+            'endpoint' => 'https://s3.'.env('WASABI_REGION', 'ap-southeast-1').'.wasabisys.com',
+            'root' => (env('WASABI_FOLDER') ?: env('APP_ENV', 'production')).'/documents',
+            'visibility' => 'private',
+            'options' => ['CacheControl' => 'private, no-store'],
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => false,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

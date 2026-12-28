@@ -27,9 +27,9 @@
           <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{{ $heading }} <span class="font-normal normal-case tracking-normal text-slate-400">({{ count($paths) }})</span></h3>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             @foreach ($paths as $path)
-              <button type="button" data-media-pick="{{ $path }}" data-media-src="{{ asset($path) }}" data-media-name="{{ strtolower(basename($path)) }}"
+              <button type="button" data-media-pick="{{ $path }}" data-media-src="{{ \App\Support\SiteImage::url($path) }}" data-media-name="{{ strtolower(basename($path)) }}"
                 class="media-item group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left transition hover:border-navy focus-visible:border-navy">
-                <img src="{{ asset($path) }}" alt="" loading="lazy" @class(['h-24 w-full', 'object-cover' => ! str_ends_with($path, '.svg'), 'object-contain p-4' => str_ends_with($path, '.svg')]) />
+                <img src="{{ \App\Support\SiteImage::url($path) }}" alt="" loading="lazy" @class(['h-24 w-full', 'object-cover' => ! str_ends_with($path, '.svg'), 'object-contain p-4' => str_ends_with($path, '.svg')]) />
                 <span class="block truncate border-t border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-600">{{ basename($path) }}</span>
               </button>
             @endforeach

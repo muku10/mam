@@ -6,13 +6,14 @@ namespace App\Services\Cms;
 
 use App\Rules\SiteImagePath;
 use App\Support\ImageSanitizer;
+use App\Support\SiteImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use League\Flysystem\FileAttributes;
 
 /**
- * Stores CMS image uploads on the public disk.
+ * Stores CMS image uploads on the uploads disk (this server or the bucket).
  *
  * Every upload is re-encoded by ImageSanitizer, so what is served is a
  * freshly written JPEG/PNG/WebP. Files get random names; the original name
@@ -34,7 +35,10 @@ final class SiteImageStore
         }
 
         $name = $this->directory().'/'.Str::lower(Str::random(40)).'.'.$image['extension'];
-        Storage::disk('public')->put($name, $image['bytes']);
+
+        if (! SiteImage::disk()->put($name, $image['bytes'])) {
+            throw ValidationException::withMessages([$field => 'This image could not be stored. Please try again in a moment.']);
+        }
 
         return 'storage/'.$name;
     }
@@ -49,14 +53,35 @@ final class SiteImageStore
         $keep = array_flip($referenced);
         $deleted = 0;
 
-        foreach (Storage::disk('public')->files($this->directory()) as $file) {
+        foreach (SiteImage::disk()->files($this->directory()) as $file) {
             if (! isset($keep['storage/'.$file])) {
-                Storage::disk('public')->delete($file);
+                SiteImage::disk()->delete($file);
                 $deleted++;
             }
         }
 
         return $deleted;
+    }
+
+    /**
+     * Every uploaded photo, newest first. One listing request, however many
+     * files there are: asking a bucket about each file would be slow.
+     *
+     * @return list<array{path: string, size: int}> paths relative to /public
+     */
+    public function uploads(): array
+    {
+        $files = [];
+
+        foreach (SiteImage::disk()->getDriver()->listContents($this->directory()) as $file) {
+            if ($file instanceof FileAttributes && preg_match('/\.(jpe?g|png|webp)$/i', $file->path()) === 1) {
+                $files[] = ['path' => 'storage/'.$file->path(), 'size' => (int) $file->fileSize(), 'modified' => (int) $file->lastModified()];
+            }
+        }
+
+        usort($files, fn (array $a, array $b): int => $b['modified'] <=> $a['modified']);
+
+        return array_map(fn (array $file): array => ['path' => $file['path'], 'size' => $file['size']], $files);
     }
 
     /**
@@ -71,10 +96,8 @@ final class SiteImageStore
     {
         $inUse = array_flip($inUse);
 
-        $uploads = collect(Storage::disk('public')->files($this->directory()))
-            ->filter(fn (string $file): bool => isset($inUse['storage/'.$file]) && preg_match('/\.(jpe?g|png|webp)$/i', $file) === 1)
-            ->sortByDesc(fn (string $file): int => Storage::disk('public')->lastModified($file))
-            ->map(fn (string $file): string => 'storage/'.$file);
+        // Listed from the disk just now, so these need no further check.
+        $uploads = array_filter(array_column($this->uploads(), 'path'), fn (string $path): bool => isset($inUse[$path]));
 
         $bundled = collect(glob(public_path('images/site/*.{jpg,jpeg,png,webp,svg}'), GLOB_BRACE) ?: [])
             ->map(fn (string $path): string => 'images/site/'.basename($path))
@@ -83,7 +106,7 @@ final class SiteImageStore
         $valid = fn (string $path): bool => SiteImagePath::passes($path);
 
         return [
-            'uploads' => array_values($uploads->filter($valid)->all()),
+            'uploads' => array_values($uploads),
             'photos' => array_values($bundled->reject(fn (string $p): bool => str_ends_with($p, '.svg'))->filter($valid)->all()),
             'icons' => array_values($bundled->filter(fn (string $p): bool => str_ends_with($p, '.svg'))->filter($valid)->all()),
         ];

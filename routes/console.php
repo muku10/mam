@@ -1,10 +1,16 @@
 <?php
 
+use App\Models\Registration;
+use App\Models\Resume;
+use App\Services\Cms\GalleryImageStore;
 use App\Services\Cms\SiteContent;
 use App\Services\Cms\SiteImageStore;
+use App\Support\PrivateUpload;
+use App\Support\SiteImage;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\FilesystemException;
 
 /*
 | Scheduled maintenance. Run the scheduler every minute in production:
@@ -23,7 +29,7 @@ Artisan::command('cms:prune-uploads {--dry-run : List unused uploads without del
     $referenced = $content->uploadsInUse();
     $unused = array_values(array_map(
         fn (string $file): string => 'storage/'.$file,
-        array_filter(Storage::disk('public')->files($images->directory()), fn (string $file): bool => ! in_array('storage/'.$file, $referenced, true)),
+        array_filter(SiteImage::disk()->files($images->directory()), fn (string $file): bool => ! in_array('storage/'.$file, $referenced, true)),
     ));
 
     if ($this->option('dry-run')) {
@@ -37,3 +43,86 @@ Artisan::command('cms:prune-uploads {--dry-run : List unused uploads without del
 
     return 0;
 })->purpose('Delete CMS image uploads that no section uses');
+
+// Copies design photos, and the images uploaded so far, to the bucket. Run it
+// before setting UPLOADS_DISK=wasabi; deploy.sh repeats the design photos, which
+// change with the code. Nothing is deleted, and it can be run again.
+Artisan::command('cms:copy-uploads-to-wasabi {--design-only : Only the design photos that ship with the code}', function (SiteImageStore $images): int {
+    $local = Storage::disk('public');
+    $bucket = Storage::disk('wasabi')->getDriver();
+    $files = [];
+
+    foreach (glob(public_path('images/site/*')) ?: [] as $file) {
+        $target = SiteImage::bucketPath('images/site/'.basename($file));
+
+        if ($target !== null) {
+            $files[$target] = $file;
+        }
+    }
+
+    if (! $this->option('design-only')) {
+        foreach ([...$local->allFiles($images->directory()), ...$local->allFiles(GalleryImageStore::DIRECTORY)] as $file) {
+            $files[$file] = $local->path($file);
+        }
+    }
+
+    $copied = 0;
+
+    try {
+        foreach ($files as $target => $source) {
+            if ($bucket->fileExists($target) && $bucket->checksum($target) === md5_file($source)) {
+                continue;
+            }
+
+            // A design photo keeps its name when it is replaced, so browsers check again after a day.
+            $bucket->write($target, (string) file_get_contents($source), str_starts_with($target, 'site/') ? ['CacheControl' => 'public, max-age=86400'] : []);
+            $this->line('Copied '.$target);
+            $copied++;
+        }
+    } catch (FilesystemException $exception) {
+        $this->error('Stopped: '.$exception->getMessage());
+
+        return 1;
+    }
+
+    $this->info("$copied image(s) copied, ".(count($files) - $copied).' already there. The files on this server were kept.');
+
+    return 0;
+})->purpose('Copy the images on this server to the Wasabi bucket');
+
+// Moves earlier resumes and admission documents to the bucket. Each file is
+// read back and compared before the one on this server is deleted.
+Artisan::command('documents:move-to-wasabi', function (): int {
+    if (PrivateUpload::diskName() !== 'wasabi_documents') {
+        $this->error('Set DOCUMENTS_DISK=wasabi in .env first (and run php artisan optimize on the live site).');
+
+        return 1;
+    }
+
+    $local = Storage::disk('local');
+    $bucket = Storage::disk('wasabi_documents')->getDriver();
+    $moved = 0;
+
+    try {
+        foreach ([...$local->allFiles(Resume::DIRECTORY), ...$local->allFiles(Registration::DIRECTORY)] as $file) {
+            $bytes = (string) $local->get($file);
+            $bucket->write($file, $bytes);
+
+            if ($bucket->read($file) !== $bytes || ! $local->delete($file)) {
+                $this->error("Stopped at $file: the copy differs or the file here could not be deleted.");
+
+                return 1;
+            }
+
+            $moved++;
+        }
+    } catch (FilesystemException $exception) {
+        $this->error('Stopped: '.$exception->getMessage());
+
+        return 1;
+    }
+
+    $this->info("$moved document(s) moved.");
+
+    return 0;
+})->purpose('Move resumes and admission documents on this server to the Wasabi bucket');

@@ -4,22 +4,43 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
  * Files visitors attach to public forms (resumes, admission documents). They
- * go to the private disk, which is never served directly: only an authorised
- * admin download reaches them.
+ * go to a private disk (this server or a private folder of the Wasabi bucket,
+ * see cms.documents.disk) and never get a link: only an authorised admin
+ * download, sent through this website, reaches them.
  */
 final class PrivateUpload
 {
-    public const DISK = 'local';
-
     /** Large enough to keep a photographed A4 page readable. */
     private const MAX_IMAGE_DIMENSION = 3000;
+
+    public static function disk(): FilesystemAdapter
+    {
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk(self::diskName());
+
+        return $disk;
+    }
+
+    /** Only the two private disks: a wrong setting must never put these files in public. */
+    public static function diskName(): string
+    {
+        $setting = (string) config('cms.documents.disk', 'local');
+
+        return match ($setting) {
+            'local' => 'local',
+            'wasabi' => 'wasabi_documents',
+            default => throw new InvalidArgumentException("DOCUMENTS_DISK in .env is \"$setting\". Use \"local\" or \"wasabi\"."),
+        };
+    }
 
     /**
      * Random name, and an extension taken from the real content: nothing from
@@ -47,7 +68,7 @@ final class PrivateUpload
 
         $path = $directory.'/'.Str::uuid()->toString().'.'.$extension;
 
-        if (! Storage::disk(self::DISK)->put($path, $bytes)) {
+        if (! self::disk()->put($path, $bytes)) {
             throw new RuntimeException('The uploaded file could not be stored.');
         }
 
@@ -56,6 +77,6 @@ final class PrivateUpload
 
     public static function delete(?string ...$paths): void
     {
-        Storage::disk(self::DISK)->delete(array_values(array_filter($paths)));
+        self::disk()->delete(array_values(array_filter($paths)));
     }
 }

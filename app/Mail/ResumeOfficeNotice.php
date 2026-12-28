@@ -69,6 +69,6 @@ final class ResumeOfficeNotice extends Mailable
     /** @return list<Attachment> */
     public function attachments(): array
     {
-        return [Attachment::fromStorageDisk(PrivateUpload::DISK, $this->resume->file_path)->as($this->resume->download_name)];
+        return [Attachment::fromStorageDisk(PrivateUpload::diskName(), $this->resume->file_path)->as($this->resume->download_name)];
     }
 }

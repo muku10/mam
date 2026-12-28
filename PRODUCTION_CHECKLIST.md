@@ -47,7 +47,9 @@ php artisan queue:restart
 - [ ] PHP: `display_errors=Off`, `log_errors=On`, `allow_url_include=Off`, `session.use_strict_mode=1`, OPcache on
 - [ ] Upload limit of at least 12 MB on admin paths, `/resume` and `/online-registration` (CMS images max 8 MB, resumes max 5 MB, registrations two files of max 5 MB: `upload_max_filesize`, `post_max_size`, nginx `client_max_body_size`); about 1 MB elsewhere
 - [ ] PHP execution disabled under `public/storage/` (nginx: no `fastcgi_pass` there; Apache: `php_flag engine off`). Uploads are re-encoded images with random names; this is defence in depth
-- [ ] `storage/app/public/cms` (uploaded site images) and `storage/app/private` (resumes and admission documents: personal data, so encrypt the backup) included in backups
+- [ ] If `UPLOADS_DISK=wasabi`: access key limited to the image bucket, `WASABI_FOLDER` not shared with another installation, bucket versioning or a second copy as the backup
+- [ ] If `DOCUMENTS_DISK=wasabi`: public access to the bucket is off (an unsigned link returns 403); it holds personal data
+- [ ] `storage/app/public` (uploaded site images and gallery photos, unless they are on Wasabi) and `storage/app/private` (resumes and admission documents: personal data, so encrypt the backup) included in backups
 - [ ] Long-cache headers for `/build/*` and `/images/*` (files are fingerprinted or static)
 - [ ] Optional: WAF / rate limiting at the edge; restrict `ADMIN_PATH` by IP allow-list or VPN if staff locations are fixed
 

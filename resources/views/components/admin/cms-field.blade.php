@@ -68,7 +68,7 @@
     <label for="{{ $id }}" class="block text-sm font-medium text-slate-700">{{ $label }}</label>
     <div class="flex flex-wrap items-start gap-4">
       @if ($text !== '')
-        <img src="{{ asset($text) }}" alt="" class="h-24 w-36 rounded-lg border border-slate-200 bg-slate-50 object-cover" data-image-preview />
+        <img src="{{ \App\Support\SiteImage::url($text) }}" alt="" class="h-24 w-36 rounded-lg border border-slate-200 bg-slate-50 object-cover" data-image-preview />
       @else
         <div class="flex h-24 w-36 items-center justify-center rounded-lg border border-dashed border-slate-300 text-xs text-slate-400" data-image-preview>No image</div>
       @endif

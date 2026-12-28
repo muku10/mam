@@ -3,6 +3,8 @@
  * attached through data attributes.
  */
 
+import './gallery';
+
 // Mobile sidebar toggle.
 const sidebar = document.querySelector('[data-admin-sidebar]');
 document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {

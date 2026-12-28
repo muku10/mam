@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Rules;
 
+use App\Support\SiteImage;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * The hidden "current image" value of a CMS image field. It must be one of
@@ -31,11 +31,11 @@ final class SiteImagePath implements ValidationRule
             return false;
         }
 
-        // Uploads live on the public disk (served via the storage link);
+        // Uploads live on the uploads disk (this server or the bucket);
         // bundled design images live directly under /public.
         $uploadsPrefix = 'storage/'.config('cms.uploads.directory').'/';
         if (str_starts_with($value, $uploadsPrefix)) {
-            return Storage::disk('public')->exists(substr($value, strlen('storage/')));
+            return SiteImage::disk()->exists(substr($value, strlen('storage/')));
         }
 
         return is_file(public_path($value));

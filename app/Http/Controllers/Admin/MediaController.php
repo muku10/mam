@@ -10,11 +10,11 @@ use App\Models\Admin;
 use App\Models\SiteSection;
 use App\Services\Cms\SiteContent;
 use App\Services\Cms\SiteImageStore;
+use App\Support\SiteImage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 /** Media page: every image the site can use, where it is used, and deleting uploads. */
 class MediaController extends Controller
@@ -24,17 +24,19 @@ class MediaController extends Controller
         Gate::authorize('viewAny', SiteSection::class);
 
         $usage = $content->imageUsage();
-        $disk = Storage::disk('public');
 
-        $uploads = collect($disk->files($images->directory()))
-            ->filter(fn (string $file): bool => preg_match('/\.(jpe?g|png|webp)$/i', $file) === 1)
-            ->sortByDesc(fn (string $file): int => $disk->lastModified($file))
-            ->map(fn (string $file): array => $this->item('storage/'.$file, $disk->path($file), $usage, $content))
-            ->values()->all();
+        // Pixel sizes only for files on this server: a bucket would have to send every photo.
+        $uploads = array_map(fn (array $upload): array => $this->item(
+            $upload['path'],
+            $upload['size'],
+            SiteImage::isRemote($upload['path']) ? null : SiteImage::disk()->path(substr($upload['path'], strlen('storage/'))),
+            $usage,
+            $content,
+        ), $images->uploads());
 
         $bundled = collect(glob(public_path('images/site/*.{jpg,jpeg,png,webp,svg}'), GLOB_BRACE) ?: [])
             ->sort()
-            ->map(fn (string $file): array => $this->item('images/site/'.basename($file), $file, $usage, $content))
+            ->map(fn (string $file): array => $this->item('images/site/'.basename($file), (int) @filesize($file), $file, $usage, $content))
             ->values()->all();
 
         return view('admin.media.index', [
@@ -49,7 +51,7 @@ class MediaController extends Controller
         Gate::authorize('update', SiteSection::class);
 
         $relative = $images->directory().'/'.$file;
-        abort_unless(Storage::disk('public')->exists($relative), 404);
+        abort_unless(SiteImage::disk()->exists($relative), 404);
 
         /** @var Admin $actor */
         $actor = $request->user('admin');
@@ -66,15 +68,15 @@ class MediaController extends Controller
      * @param  array<string, list<string>>  $usage
      * @return array{path: string, name: string, size: int, width: int|null, height: int|null, svg: bool, used: list<array{label: string, url: string}>}
      */
-    private function item(string $path, string $absolute, array $usage, SiteContent $content): array
+    private function item(string $path, int $size, ?string $absolute, array $usage, SiteContent $content): array
     {
-        $info = str_ends_with($path, '.svg') ? false : @getimagesize($absolute);
+        $info = $absolute === null || str_ends_with($path, '.svg') ? false : @getimagesize($absolute);
         $groups = $content->groups();
 
         return [
             'path' => $path,
             'name' => basename($path),
-            'size' => (int) @filesize($absolute),
+            'size' => $size,
             'width' => $info !== false ? $info[0] : null,
             'height' => $info !== false ? $info[1] : null,
             'svg' => str_ends_with($path, '.svg'),

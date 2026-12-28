@@ -218,6 +218,20 @@ Admin → **Site content** edits the public pages without touching code. It's a 
 
 Permissions: super-admin and editor can edit; viewer can only look. Every save, show/hide and reset is written to the audit log.
 
+### Gallery page
+
+Admin → **Gallery** works like an ACF repeater with a gallery field: each row is a category with its own photos. Add, rename and drag categories; add many photos at once, drag them into order or into another category, write captions under them, open one to add a longer text (shown in the lightbox), alt text or hide it, and press **Save gallery**. `/gallery` shows the categories and photos in exactly that order, with a filter (`/gallery?category={slug}` can be shared; the slug survives a rename) and a lightbox (`resources/js/site/gallery.js`, no library). The banner and heading are under Site content → Gallery.
+
+Photos upload as soon as they are chosen (one request each, so the server's upload limit applies per photo) but appear on the site only after saving; uploads left unsaved for a day are deleted at the next save. **Choose existing** adds copies of photos already in the gallery or on other pages, so deleting one never affects the other. Files (JPG, PNG or WebP, up to 8 MB or the server's PHP limit if that is lower) are re-encoded and stored in `storage/app/public/gallery` with a 900px copy for the grid, apart from the Media library. The save sends one JSON document (`GalleryController@update` → `App\Actions\Cms\SaveGallery`) and deletes only what the admin removed, never what is merely missing from it. Permissions: `gallery.view`, `gallery.update`, `gallery.delete`.
+
+### Uploaded images on Wasabi
+
+With `UPLOADS_DISK=wasabi`, CMS and gallery uploads are stored in the Wasabi bucket instead of `storage/app/public`. The database holds only the path (`storage/gallery/x.jpg`), the same on either disk; `App\Support\SiteImage` turns it into a signed link, so the bucket can stay private. Needs `league/flysystem-aws-s3-v3` and the `WASABI_*` values in `.env`.
+
+To switch: add the keys, run `php artisan cms:copy-uploads-to-wasabi`, set `UPLOADS_DISK=wasabi`, then `php artisan optimize`. Each environment uses its own folder in the bucket (`WASABI_FOLDER`, default `APP_ENV`); never share one, because saving content deletes uploads that installation's database does not use. Design photos (`public/images/site`) load from a copy in the bucket's `site` folder, refreshed by every `deploy.sh`; after changing one by hand run `php artisan cms:copy-uploads-to-wasabi`. The logo and icons stay on the server.
+
+Resumes and admission documents have their own switch: set `DOCUMENTS_DISK=wasabi`, run `php artisan optimize`, then `php artisan documents:move-to-wasabi`, which deletes each file from the server once its copy is verified. They go to a private `documents` folder, never get a link, and are still downloaded through the admin panel only. Keep the bucket private.
+
 ### Contact Us form and emails
 
 `/contact` posts to `ContactController` → `SendContactMessage`. Each message is stored (Admin → **Messages**, with an unread count; delete needs the password and is audited) and two emails go out automatically right after the visitor's page loads (`defer()` → `App\Jobs\SendContactEmails`, no queue worker needed; a failed send is logged and never shown to the visitor):
@@ -235,7 +249,7 @@ The design's embedded Google Map was replaced by an **Open in Google Maps** butt
 
 `/resume` works like Contact Us: `ResumeController` → `SubmitResume` → `App\Jobs\SendResumeEmails`. Each application appears in Admin → **Resumes** (search, download, delete with password). The school office (`CONTACT_ADMIN_EMAIL`) gets the details with the file attached, and the applicant gets an automatic reply. The subject list and the reply text are editable under Site content → Resume.
 
-The file (PDF, JPG or PNG, up to 5 MB, `ResumeRequest::MAX_FILE_KILOBYTES`) is stored with a random name in `storage/app/private/resumes`, never under `public/`. The only way to reach it is the admin download, which checks the `resumes.view` permission. Images are re-encoded (`App\Support\ImageSanitizer`, shared with the CMS uploads) and stored by `App\Support\PrivateUpload`; PDFs are kept as sent. Deleting an application also deletes its file, but not the copy already emailed to the office.
+The file (PDF, JPG or PNG, up to 5 MB, `ResumeRequest::MAX_FILE_KILOBYTES`) is stored with a random name in `storage/app/private/resumes` (or on Wasabi, see above), never under `public/`. The only way to reach it is the admin download, which checks the `resumes.view` permission. Images are re-encoded (`App\Support\ImageSanitizer`, shared with the CMS uploads) and stored by `App\Support\PrivateUpload`; PDFs are kept as sent. Deleting an application also deletes its file, but not the copy already emailed to the office.
 
 ### Online Registration form (admissions)
 

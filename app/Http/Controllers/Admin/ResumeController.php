@@ -13,7 +13,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Job applications from the public Resume form. */
@@ -50,7 +49,7 @@ class ResumeController extends Controller
     {
         Gate::authorize('view', $resume);
 
-        $disk = Storage::disk(PrivateUpload::DISK);
+        $disk = PrivateUpload::disk();
         abort_unless($disk->exists($resume->file_path), 404);
 
         return $disk->download($resume->file_path, $resume->download_name);

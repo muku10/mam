@@ -10,6 +10,6 @@
       </div>
       <x-ui.button variant="gold" :href="$campus['cta']['url']" class="mt-7 text-black">{{ $campus['cta']['label'] }}</x-ui.button>
     </div>
-    <div class="image-reveal rounded-[20px]"><img src="{{ asset($campus['image']) }}" alt="{{ $campus['image_alt'] }}" class="h-[480px] w-full rounded-[20px] object-cover lg:h-[625px]" loading="lazy" /></div>
+    <div class="image-reveal rounded-[20px]"><img src="{{ \App\Support\SiteImage::url($campus['image']) }}" alt="{{ $campus['image_alt'] }}" class="h-[480px] w-full rounded-[20px] object-cover lg:h-[625px]" loading="lazy" /></div>
   </div>
 </section>

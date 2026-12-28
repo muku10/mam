@@ -8,7 +8,9 @@
     $pageTitle = $section('title') ?: $seo['title'];
     $pageDescription = $section('description') ?: $seo['description'];
     $canonical = $section('canonical') ?: $baseUrl.'/';
-    $ogImage = $baseUrl.'/'.ltrim($seo['og_image'], '/');
+    $ogImage = \App\Support\SiteImage::isRemote((string) $seo['og_image'])
+        ? \App\Support\SiteImage::url($seo['og_image'])
+        : $baseUrl.'/'.ltrim($seo['og_image'], '/');
 @endphp
 <!doctype html>
 <html lang="en">

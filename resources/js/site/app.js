@@ -3,6 +3,8 @@
  * Change: the newsletter form now submits to the server (CSRF-protected),
  * so the client-side "fake success" handler was removed.
  */
+import './gallery';
+
 const menuButton = document.getElementById('menuButton');
 const mobileMenu = document.getElementById('mobileMenu');
 const siteHeader = document.getElementById('siteHeader');
