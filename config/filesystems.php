@@ -60,7 +60,7 @@ return [
             // does not use, so a local copy must never share the live folder.
             'root' => env('WASABI_FOLDER') ?: env('APP_ENV', 'production'),
             'visibility' => 'private',
-            // File names are random and never reused.
+            // Uploads never change; a replaced design photo shows once its signed link changes (3 days at most).
             'options' => ['CacheControl' => 'public, max-age=31536000, immutable'],
             'request_checksum_calculation' => 'when_required',
             'response_checksum_validation' => 'when_required',

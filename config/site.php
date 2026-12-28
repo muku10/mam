@@ -15,6 +15,11 @@
 |
 */
 
+$classes = ['Nursery', 'Kindergarten', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
+
+// A class on the Fee Structure and Book List pages, before the admin fills it in.
+$emptyClass = static fn (string $class): array => ['title' => $class, 'rows' => [], 'note' => '', 'url' => ''];
+
 return [
 
     'name' => 'Max Arthur Macauliffe Public School',
@@ -563,7 +568,7 @@ return [
         'promo_text' => 'Secure Your Child’s Future',
         'promo_button' => 'Enroll Now',
         'school_name' => 'Max Arthur Macauliffe Public Sr. Sec. School, Samrala',
-        'classes' => ['Nursery', 'Kindergarten', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'],
+        'classes' => $classes,
         'button' => 'Submit Form',
         'success' => 'Thank you. The registration has been sent to our school office, and we will contact you by phone.',
     ],
@@ -660,6 +665,46 @@ return [
             ['label' => 'No. of Boys Toilets', 'value' => '15', 'url' => '', 'breakdown' => []],
             ['label' => 'Link of the YouTube Video of the Inspection of the School Covering the Infrastructure of the School', 'value' => '', 'url' => '', 'breakdown' => []],
         ],
+    ],
+
+    /*
+    |----------------------------------------------------------------------
+    | Fee Structure (/fee-structure) and Book List (/book-list) pages
+    |----------------------------------------------------------------------
+    | One accordion per class, with the columns and rows entered in the admin.
+    | A row stores its text by column slot: ['c1' => 'English', …]. A class without
+    | rows shows empty_text.
+    */
+    'fee_page' => [
+        'title' => 'Fee Structure 2025-26',
+        'meta_description' => 'School fee structure for Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+        'heading' => 'Fee Details',
+    ],
+
+    'fee_list' => [
+        'note' => '',
+        'columns' => [['slot' => 'c1', 'label' => 'Particulars'], ['slot' => 'c2', 'label' => 'Amount'], ['slot' => 'c3', 'label' => 'Remarks']],
+        'empty_text' => 'The fee structure for this class will be added soon. Please contact the school office for details.',
+        'link_text' => 'View the fee document',
+        'items' => array_map($emptyClass, $classes),
+    ],
+
+    'book_page' => [
+        'title' => 'Book List 2025-26',
+        'meta_description' => 'Class-wise book list for Max Arthur Macauliffe Public School, Samrala.',
+        'image' => 'images/site/about-hero.jpg',
+        'image_alt' => 'Students at Max Arthur Macauliffe Public School',
+        'heading' => 'Books by Class',
+    ],
+
+    'book_list' => [
+        'note' => '',
+        'columns' => [['slot' => 'c1', 'label' => 'Subject'], ['slot' => 'c2', 'label' => 'Book'], ['slot' => 'c3', 'label' => 'Publisher']],
+        'empty_text' => 'The book list for this class will be added soon. Please contact the school office for details.',
+        'link_text' => 'View the book list document',
+        'items' => array_map($emptyClass, $classes),
     ],
 
     /*
@@ -766,8 +811,8 @@ return [
                 'title' => 'Our Syllabus',
                 'links' => [
                     ['label' => 'Our Syllabus', 'url' => '/school-objectives#syllabus'],
-                    ['label' => 'Fee Structure 2025-26', 'url' => '#'],
-                    ['label' => 'Book List 2025-26', 'url' => '#'],
+                    ['label' => 'Fee Structure 2025-26', 'url' => '/fee-structure'],
+                    ['label' => 'Book List 2025-26', 'url' => '/book-list'],
                     ['label' => 'Admission Rules', 'url' => '/admission-rules'],
                     ['label' => 'App Assistance', 'url' => '/app-assistance'],
                 ],

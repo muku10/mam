@@ -25,7 +25,11 @@
 |   select      options: [value => label]
 |   image       upload (JPG / PNG / WebP, re-encoded) or keep the current one
 |   group       nested fields                    options: fields
-|   repeater    list of rows                     options: fields, min, max, item_label
+|   repeater    list of rows                     options: fields, min, max, item_label,
+|                                                compact (text fields on one line), collapsible,
+|                                                defines_columns / uses_columns (a table whose columns
+|                                                the admin chooses; see $classTables)
+|   slot        hidden, unique id of a column     options: options
 |
 | Any field accepts: label, help, required (default true).
 | Sections accept: label, description, group (a key of 'pages' below, or
@@ -94,6 +98,45 @@ $disclosureResults = [
     ],
 ];
 
+// Fee Structure and Book List pages: banner, then one table per class.
+$listPage = [
+    'title' => ['type' => 'text', 'label' => 'Page name', 'max' => 80, 'help' => 'Shown on the banner, in the browser tab and on every menu or footer link to this page. The web address stays the same.'],
+    'meta_description' => ['type' => 'textarea', 'label' => 'Meta description (search results)', 'max' => 300, 'rows' => 2],
+    'image' => ['type' => 'image', 'label' => 'Banner image', 'help' => 'Wide landscape photo, at least 1920px wide.'],
+    'image_alt' => ['type' => 'text', 'label' => 'Image description (alt text)', 'max' => 160],
+    'heading' => ['type' => 'text', 'label' => 'Heading above the classes', 'max' => 80],
+];
+
+// The admin chooses the columns. Each keeps a slot (c1, c2, …) for life, and rows
+// store their text by slot, so renaming or moving a column never mixes up data.
+$slots = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+$classTables = [
+    'columns' => [
+        'type' => 'repeater', 'label' => 'Table columns', 'item_label' => 'Column', 'min' => 1, 'max' => count($slots), 'compact' => true, 'defines_columns' => true,
+        'help' => 'Every class uses these columns. The S.No column is added automatically.',
+        'fields' => [
+            'slot' => ['type' => 'slot', 'label' => 'Column', 'options' => $slots],
+            'label' => ['type' => 'text', 'label' => 'Column heading', 'max' => 60],
+        ],
+    ],
+    'note' => ['type' => 'textarea', 'label' => 'Note above the classes', 'required' => false, 'max' => 600, 'rows' => 2],
+    'empty_text' => ['type' => 'textarea', 'label' => 'Text for a class without rows', 'max' => 300, 'rows' => 2],
+    'link_text' => ['type' => 'text', 'label' => 'Text of the document links', 'max' => 80],
+    'items' => [
+        'type' => 'repeater', 'label' => 'Classes', 'item_label' => 'Class', 'min' => 1, 'max' => 30, 'collapsible' => true,
+        'fields' => [
+            'title' => ['type' => 'text', 'label' => 'Class', 'max' => 80],
+            'url' => ['type' => 'url', 'label' => 'Document link', 'required' => false, 'help' => 'Optional PDF, e.g. a Google Drive link shared with “Anyone with the link”.'],
+            'rows' => [
+                'type' => 'repeater', 'label' => 'Table rows', 'item_label' => 'Row', 'max' => 60, 'compact' => true, 'uses_columns' => true,
+                'help' => 'To add many rows at once, copy them in Excel or Google Sheets and paste into the first box of a row.',
+                'fields' => array_fill_keys($slots, ['type' => 'text', 'label' => 'Cell', 'max' => 255, 'required' => false]),
+            ],
+            'note' => ['type' => 'textarea', 'label' => 'Note below the table', 'required' => false, 'max' => 600, 'rows' => 2],
+        ],
+    ],
+];
+
 return [
 
     // Uploaded images: public disk folder, longest side after resizing, max upload size (KB).
@@ -133,6 +176,9 @@ return [
         'resume' => ['menu' => 'Resume', 'label' => 'Resume page', 'route' => 'resume'],
         'registration' => ['menu' => 'Online Registration', 'label' => 'Online Registration page', 'route' => 'registration'],
         'disclosure' => ['menu' => 'Public Disclosure', 'label' => 'Mandatory Public Disclosure page', 'route' => 'disclosure'],
+        // named_by: the page name comes from this section's title, in the admin and in every link to the page.
+        'fee_structure' => ['menu' => 'Fee Structure', 'label' => 'Fee Structure page', 'route' => 'fee-structure', 'named_by' => 'fee_page'],
+        'book_list' => ['menu' => 'Book List', 'label' => 'Book List page', 'route' => 'book-list', 'named_by' => 'book_page'],
         'school_erp' => ['menu' => 'School ERP', 'label' => 'School ERP page', 'route' => 'school-erp'],
     ],
 
@@ -757,6 +803,36 @@ return [
             'description' => 'Campus, rooms, laboratories, toilets and inspection video.',
             'group' => 'disclosure',
             'fields' => $disclosureTable($disclosureBreakdown),
+        ],
+
+        /* ---------------- Fee Structure (/fee-structure) and Book List (/book-list) pages ---------------- */
+
+        'fee_page' => [
+            'label' => 'Fee Structure page – name, banner & SEO',
+            'description' => 'Page name, banner image and heading of the Fee Structure page.',
+            'group' => 'fee_structure',
+            'fields' => $listPage,
+        ],
+
+        'fee_list' => [
+            'label' => 'Fee Structure page – Classes',
+            'description' => 'One accordion per class, each with its own table.',
+            'group' => 'fee_structure',
+            'fields' => $classTables,
+        ],
+
+        'book_page' => [
+            'label' => 'Book List page – name, banner & SEO',
+            'description' => 'Page name, banner image and heading of the Book List page.',
+            'group' => 'book_list',
+            'fields' => $listPage,
+        ],
+
+        'book_list' => [
+            'label' => 'Book List page – Classes',
+            'description' => 'One accordion per class, each with its own table.',
+            'group' => 'book_list',
+            'fields' => $classTables,
         ],
 
         /* ---------------- School ERP page (/school-erp-software) ---------------- */

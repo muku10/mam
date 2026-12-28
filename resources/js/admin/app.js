@@ -65,7 +65,7 @@ const refreshRepeater = (repeater) => {
     const max = Number(repeater.dataset.max || 50);
     const min = Number(repeater.dataset.min || 0);
     rows.forEach((row, index) => {
-        const number = row.querySelector(':scope > div > p > [data-repeater-number]');
+        const number = row.querySelector('[data-repeater-number]');
         if (number) number.textContent = String(index + 1);
         const remove = row.querySelector(':scope > div > div > [data-repeater-remove]');
         if (remove) remove.disabled = rows.length <= min;
@@ -76,6 +76,76 @@ const refreshRepeater = (repeater) => {
     });
     const add = directChild(repeater, '[data-repeater-add]');
     if (add) add.disabled = rows.length >= max;
+
+    // Row count of a list inside a collapsible row, shown in that row's heading.
+    const count = repeater.closest('[data-repeater-item]')?.querySelector('[data-repeater-count]');
+    if (count) count.textContent = `${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
+};
+
+/*
+ * Tables whose columns the admin chooses: a [data-columns] repeater, and rows
+ * ([data-cells]) with one box per column, matched by the column's slot.
+ */
+const columnsRepeater = document.querySelector('[data-columns]');
+
+const syncCells = (row) => {
+    const columns = [...columnsRepeater.querySelectorAll('[data-column-slot]')].map((slot) => ({
+        slot: slot.value,
+        label: slot.parentElement.querySelector('[data-repeater-cell]').value.trim() || 'New column',
+    }));
+    const boxes = [...row.querySelectorAll('[data-slot]')];
+    let previous = row.querySelector('[data-repeater-number]');
+
+    const wanted = columns.map(({ slot, label }) => {
+        let box = boxes.find((item) => item.dataset.slot === slot);
+        if (!box) {
+            box = boxes[0].cloneNode();
+            box.value = '';
+            box.dataset.slot = slot;
+            box.name = `${row.dataset.cells}[${slot}]`;
+        }
+        box.placeholder = label;
+        box.setAttribute('aria-label', label);
+        return box;
+    });
+    boxes.filter((box) => !wanted.includes(box)).forEach((box) => box.remove());
+    wanted.forEach((box) => {
+        if (previous.nextElementSibling !== box) previous.after(box);
+        previous = box;
+    });
+};
+
+const syncColumns = () => {
+    // A new column takes the first free slot.
+    const slots = [...columnsRepeater.querySelectorAll('[data-column-slot]')];
+    slots.filter((slot) => !slot.value).forEach((slot) => {
+        slot.value = slot.dataset.slots.split(',').find((name) => !slots.some((other) => other.value === name)) ?? '';
+    });
+    document.querySelectorAll('[data-cells]').forEach(syncCells);
+};
+
+columnsRepeater?.addEventListener('input', syncColumns);
+
+const addRepeaterRow = (repeater) => {
+    const items = directChild(repeater, '[data-repeater-items]');
+    const template = directChild(repeater, 'template[data-repeater-template]');
+    if (!template || !items || items.children.length >= Number(repeater.dataset.max || 50)) return null;
+    repeaterCounter += 1;
+    const index = `n${Date.now().toString(36)}${repeaterCounter}`;
+    const holder = document.createElement('div');
+    holder.innerHTML = template.innerHTML.replaceAll(repeater.dataset.placeholder, index);
+    const row = holder.firstElementChild;
+    items.appendChild(row);
+    row.querySelectorAll('[data-repeater]').forEach(refreshRepeater);
+    if (row.matches('[data-cells]')) syncCells(row);
+    if (repeater === columnsRepeater) syncColumns();
+    return row;
+};
+
+const setRowOpen = (row, open) => {
+    row.querySelector('[data-repeater-toggle]')?.setAttribute('aria-expanded', String(open));
+    const body = directChild(row, '[data-repeater-body]');
+    if (body) body.hidden = !open;
 };
 
 document.querySelectorAll('[data-repeater]').forEach(refreshRepeater);
@@ -85,32 +155,91 @@ document.addEventListener('click', (event) => {
     if (!button) return;
     const repeater = button.closest('[data-repeater]');
     if (!repeater) return;
-    const items = directChild(repeater, '[data-repeater-items]');
 
     if (button.matches('[data-repeater-add]')) {
-        const template = directChild(repeater, 'template[data-repeater-template]');
-        if (!template || !items) return;
-        repeaterCounter += 1;
-        const index = `n${Date.now().toString(36)}${repeaterCounter}`;
-        const html = template.innerHTML.replaceAll(repeater.dataset.placeholder, index);
-        const holder = document.createElement('div');
-        holder.innerHTML = html;
-        const row = holder.firstElementChild;
-        items.appendChild(row);
-        row.querySelectorAll('[data-repeater]').forEach(refreshRepeater);
-        row.querySelector('input:not([type=hidden]), textarea, select')?.focus();
+        const row = addRepeaterRow(repeater);
+        row?.querySelector('input:not([type=hidden]), textarea, select')?.focus();
     } else {
         const row = button.closest('[data-repeater-item]');
         if (!row) return;
         if (button.matches('[data-repeater-remove]')) {
+            if (repeater === columnsRepeater) {
+                const slot = row.querySelector('[data-column-slot]').value;
+                const filled = [...document.querySelectorAll(`[data-slot="${slot}"]`)].filter((box) => box.value.trim() !== '').length;
+                if (filled > 0 && !window.confirm(`This column has text in ${filled} row(s). Remove the column and that text from every class?`)) return;
+            }
             row.remove();
         } else if (button.matches('[data-repeater-up]') && row.previousElementSibling) {
             row.parentElement.insertBefore(row, row.previousElementSibling);
         } else if (button.matches('[data-repeater-down]') && row.nextElementSibling) {
             row.parentElement.insertBefore(row.nextElementSibling, row);
         }
+        if (repeater === columnsRepeater) syncColumns();
     }
     refreshRepeater(repeater);
+});
+
+// Collapsible rows: open and close, and show the first field as the heading.
+document.addEventListener('click', (event) => {
+    const toggle = event.target.closest('[data-repeater-toggle]');
+    if (toggle) setRowOpen(toggle.closest('[data-repeater-item]'), toggle.getAttribute('aria-expanded') !== 'true');
+});
+
+document.addEventListener('input', (event) => {
+    const body = event.target.closest('[data-repeater-body]');
+    if (body?.querySelector('input:not([type=hidden])') !== event.target) return;
+    const title = body.parentElement.querySelector('[data-repeater-title]');
+    if (title) title.textContent = event.target.value;
+});
+
+// The browser cannot point at an empty required field inside a closed row.
+document.addEventListener('invalid', (event) => {
+    for (let row = event.target.closest('[data-repeater-item]'); row; row = row.parentElement.closest('[data-repeater-item]')) {
+        setRowOpen(row, true);
+    }
+}, true);
+
+// Cells copied from a spreadsheet fill the boxes from here on, adding rows as needed.
+document.addEventListener('paste', (event) => {
+    const cell = event.target.closest('[data-repeater-cell]');
+    let text = event.clipboardData?.getData('text/plain').replace(/[\r\n]+$/, '') ?? '';
+    if (!cell || !/[\t\n]/.test(text)) return;
+    event.preventDefault();
+
+    const repeater = cell.closest('[data-repeater]');
+    // Headings copied from a spreadsheet lie side by side: one column each.
+    if (repeater === columnsRepeater) text = text.replaceAll('\t', '\n');
+    const cellsOf = (item) => [...item.querySelectorAll('[data-repeater-cell]')];
+    let row = cell.closest('[data-repeater-item]');
+    const column = cellsOf(row).indexOf(cell);
+    const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+    let left = lines.length;
+    let tooWide = false;
+
+    for (const line of lines) {
+        row ??= addRepeaterRow(repeater);
+        if (!row) break;
+        const cells = cellsOf(row);
+        line.split('\t').forEach((value, offset) => {
+            const target = cells[column + offset];
+            if (target) target.value = value.trim().slice(0, target.maxLength);
+            else if (value.trim() !== '') tooWide = true;
+        });
+        row = row.nextElementSibling;
+        left -= 1;
+    }
+
+    refreshRepeater(repeater);
+    if (repeater === columnsRepeater) syncColumns();
+    if (tooWide) window.alert('Some pasted cells did not fit: the table has fewer columns. Add columns under “Table columns” first, then paste again.');
+    if (left > 0) window.alert(`${left} row(s) were not added: this list can have up to ${repeater.dataset.max}.`);
+});
+
+// Sent as one field: PHP drops form fields beyond max_input_vars (App\Support\PackedForm).
+document.querySelector('[data-cms-form]')?.addEventListener('formdata', ({ formData }) => {
+    const packed = [...formData].filter(([name]) => name.startsWith('content['));
+    packed.forEach(([name]) => formData.delete(name));
+    formData.set('content_packed', JSON.stringify(packed));
 });
 
 // Image fields: local preview of an upload, or a pick from the library.

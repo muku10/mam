@@ -13,14 +13,14 @@ use InvalidArgumentException;
  *
  * The database only holds paths: "storage/..." is an upload, "images/site/..."
  * a design photo that ships with the code. With cms.uploads.disk on the bucket
- * both load from there, design photos as a copy in its "site" folder. The logo
+ * both load from there, design photos as a WebP copy in its "site" folder. The logo
  * and icons always come from this website.
  */
 final class SiteImage
 {
     private const PREFIX = 'storage/';
 
-    private const LOGOS = ['crest.png', 'whatsapp.png'];
+    private const LOGOS = ['crest.png', 'crest.webp', 'whatsapp.png'];
 
     /** A signed link works for 7 days (the S3 maximum) and stays the same for 3, so browsers can cache the image. */
     private const SIGNED_DAYS = 7;
@@ -48,9 +48,9 @@ final class SiteImage
             return substr($path, strlen(self::PREFIX));
         }
 
-        $isPhoto = preg_match('#^images/site/([^/]+\.(jpe?g|png|webp))$#', $path, $match) === 1;
+        $isPhoto = preg_match('#^images/site/(([^/]+)\.(jpe?g|png|webp))$#', $path, $match) === 1;
 
-        return $isPhoto && ! in_array($match[1], self::LOGOS, true) ? 'site/'.$match[1] : null;
+        return $isPhoto && ! in_array($match[1], self::LOGOS, true) ? 'site/'.$match[2].'.webp' : null;
     }
 
     /** Signed, so it works while the bucket itself stays private. */

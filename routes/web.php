@@ -34,6 +34,9 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('/resume', PageController::class)->name('resume');
     Route::get('/online-registration', PageController::class)->name('registration');
     Route::get('/mandatory-public-disclosure', PageController::class)->name('disclosure');
+    // No year in these addresses: it is in the page name, which the admin edits.
+    Route::get('/fee-structure', PageController::class)->name('fee-structure');
+    Route::get('/book-list', PageController::class)->name('book-list');
     Route::get('/school-erp-software', PageController::class)->name('school-erp');
     Route::get('/gallery', GalleryController::class)->name('gallery');
     Route::get('/robots.txt', RobotsController::class)->name('robots');

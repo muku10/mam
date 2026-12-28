@@ -3,6 +3,8 @@
  * Change: the newsletter form now submits to the server (CSRF-protected),
  * so the client-side "fake success" handler was removed.
  */
+import './loader';
+import './accordion';
 import './gallery';
 
 const menuButton = document.getElementById('menuButton');
@@ -20,21 +22,41 @@ if (siteHeader) {
 }
 
 if (schoolMenu && schoolMenuButton) {
-    schoolMenuButton.addEventListener('click', () => {
-        const isOpen = schoolMenu.classList.toggle('open');
-        schoolMenuButton.setAttribute('aria-expanded', String(isOpen));
+    let closeTimer = null;
+    let openedByHover = false;
+    const setSchoolMenu = (open) => {
+        clearTimeout(closeTimer);
+        openedByHover = false;
+        schoolMenu.classList.toggle('open', open);
+        schoolMenuButton.setAttribute('aria-expanded', String(open));
+    };
+
+    // Mouse only: a touch also sends these events, just before its click.
+    schoolMenu.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        clearTimeout(closeTimer);
+        if (schoolMenu.classList.contains('open')) return;
+        setSchoolMenu(true);
+        openedByHover = true;
     });
+    schoolMenu.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        // A short wait forgives a pointer that slips off the edge.
+        closeTimer = setTimeout(() => setSchoolMenu(false), 180);
+    });
+    // Clicking the word after hovering keeps the menu open instead of closing it.
+    schoolMenuButton.addEventListener('click', () => setSchoolMenu(openedByHover || !schoolMenu.classList.contains('open')));
+
     document.addEventListener('click', (event) => {
-        if (!schoolMenu.contains(event.target)) {
-            schoolMenu.classList.remove('open');
-            schoolMenuButton.setAttribute('aria-expanded', 'false');
-        }
+        if (!schoolMenu.contains(event.target)) setSchoolMenu(false);
+    });
+    schoolMenu.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !schoolMenu.contains(event.relatedTarget)) setSchoolMenu(false);
     });
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            schoolMenu.classList.remove('open');
-            schoolMenuButton.setAttribute('aria-expanded', 'false');
-        }
+        if (event.key !== 'Escape' || !schoolMenu.classList.contains('open')) return;
+        if (schoolMenu.contains(document.activeElement)) schoolMenuButton.focus();
+        setSchoolMenu(false);
     });
 }
 

@@ -34,7 +34,7 @@ it('stores an upload as a large photo and a thumbnail, outside any category', fu
 
     $photo = GalleryPhoto::sole();
     expect($photo->only('gallery_category_id', 'width', 'height', 'shape'))->toBe(['gallery_category_id' => null, 'width' => 1200, 'height' => 800, 'shape' => 'standard'])
-        ->and($photo->path)->toMatch('#^storage/gallery/[0-9a-f-]{36}\.jpg$#')
+        ->and($photo->path)->toMatch('#^storage/gallery/[0-9a-f-]{36}\.webp$#')
         ->and(getimagesizefromstring(Storage::disk('public')->get(substr($photo->thumb_path, 8)))[0])->toBe(900);
     Storage::disk('public')->assertExists(substr($photo->path, 8));
 });

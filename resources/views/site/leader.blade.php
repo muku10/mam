@@ -22,7 +22,7 @@
   <main class="inner-content">
     <div class="feature-row">
       <figure class="leader-figure">
-        <img class="leader-photo" src="{{ \App\Support\SiteImage::url($profile['image']) }}" alt="{{ $profile['image_alt'] }}" />
+        <img class="leader-photo" src="{{ \App\Support\SiteImage::url($profile['image']) }}" alt="{{ $profile['image_alt'] }}" loading="lazy" />
         <figcaption class="caption">
           <strong>{{ $profile['name'] }}</strong>
           @if (filled($profile['dates'] ?? null))

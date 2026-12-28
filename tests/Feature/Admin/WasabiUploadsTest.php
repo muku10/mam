@@ -41,7 +41,7 @@ it('deletes the files in the bucket with the photo', function () {
 
 it('links uploads and design photos to the bucket, and the logo and icons to the site', function () {
     expect(SiteImage::url('storage/cms/a.jpg'))->toContain('cms/a.jpg?')
-        ->and(SiteImage::url('images/site/hero.jpg'))->toContain('site/hero.jpg?')
+        ->and(SiteImage::url('images/site/hero.jpg'))->toContain('site/hero.webp?')
         ->and(SiteImage::url('images/site/crest.png'))->toBe(asset('images/site/crest.png'))
         ->and(SiteImage::url('images/site/icon-mail.svg'))->toBe(asset('images/site/icon-mail.svg'));
 
@@ -72,7 +72,7 @@ it('copies earlier uploads to the bucket, keeps the originals and can run again'
     Storage::disk('public')->put('gallery/thumbs/b.jpg', 'two');
 
     $this->artisan('cms:copy-uploads-to-wasabi --design-only')->assertSuccessful();
-    Storage::disk('wasabi')->assertExists('site/hero.jpg')->assertMissing(['site/crest.png', 'cms/a.jpg']);
+    Storage::disk('wasabi')->assertExists('site/hero.webp')->assertMissing(['site/crest.webp', 'cms/a.jpg']);
 
     $this->artisan('cms:copy-uploads-to-wasabi')->expectsOutputToContain('2 image(s) copied')->assertSuccessful();
     $this->artisan('cms:copy-uploads-to-wasabi')->expectsOutputToContain('0 image(s) copied')->assertSuccessful();

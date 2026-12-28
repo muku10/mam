@@ -6,6 +6,7 @@ namespace App\Http\Requests\Admin\Cms;
 
 use App\Models\SiteSection;
 use App\Services\Cms\SiteContent;
+use App\Support\PackedForm;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -17,6 +18,22 @@ class UpdateSiteSectionRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user('admin')?->can('update', SiteSection::class) ?? false;
+    }
+
+    /** Unpacks a form sent as one field, also for old() when validation fails. */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('content_packed')) {
+            return;
+        }
+
+        $content = PackedForm::unpack($this->input('content_packed'));
+        abort_if($content === null, 422, 'The form could not be read. Reload the page and try again.');
+
+        foreach ([$this, request()] as $request) {
+            $request->merge(['content' => $content]);
+            $request->request->remove('content_packed');
+        }
     }
 
     /** @return array<string, mixed> */

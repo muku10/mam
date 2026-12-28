@@ -44,7 +44,7 @@
       $max = (int) ($field['max'] ?? 50);
       $min = (int) ($field['min'] ?? 0);
   @endphp
-  <fieldset class="space-y-3 md:col-span-2" data-repeater data-placeholder="{{ $placeholder }}" data-max="{{ $max }}" data-min="{{ $min }}">
+  <fieldset class="space-y-3 md:col-span-2" data-repeater data-placeholder="{{ $placeholder }}" data-max="{{ $max }}" data-min="{{ $min }}" @if ($field['defines_columns'] ?? false) data-columns @endif>
     <legend class="text-sm font-semibold text-slate-800">{{ $label }} <span class="font-normal text-slate-500">(up to {{ $max }})</span></legend>
     @if ($error)<p class="text-sm text-red-600">{{ $error }}</p>@endif
     @if (isset($field['help']))<p class="text-xs text-slate-500">{{ $field['help'] }}</p>@endif

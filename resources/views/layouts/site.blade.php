@@ -8,7 +8,7 @@
     $pageTitle = $section('title') ?: $seo['title'];
     $pageDescription = $section('description') ?: $seo['description'];
     $canonical = $section('canonical') ?: $baseUrl.'/';
-    $ogImage = \App\Support\SiteImage::isRemote((string) $seo['og_image'])
+    $ogImage = str_starts_with($seo['og_image'], 'storage/') && \App\Support\SiteImage::isRemote($seo['og_image'])
         ? \App\Support\SiteImage::url($seo['og_image'])
         : $baseUrl.'/'.ltrim($seo['og_image'], '/');
 @endphp
@@ -18,6 +18,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta property="csp-nonce" nonce="{{ Vite::cspNonce() }}" />
+    @if ($imageOrigin = \App\Support\SiteImage::remoteOrigin())
+      <link rel="preconnect" href="{{ $imageOrigin }}" />
+    @endif
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}" />
     <link rel="canonical" href="{{ $canonical }}" />
@@ -41,6 +44,7 @@
     @vite(['resources/css/site/app.css', 'resources/js/site/app.js'])
   </head>
   <body class="overflow-x-hidden bg-white">
+    <x-site.loader />
     @yield('content')
   </body>
 </html>

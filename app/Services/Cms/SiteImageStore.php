@@ -16,7 +16,7 @@ use League\Flysystem\FileAttributes;
  * Stores CMS image uploads on the uploads disk (this server or the bucket).
  *
  * Every upload is re-encoded by ImageSanitizer, so what is served is a
- * freshly written JPEG/PNG/WebP. Files get random names; the original name
+ * freshly written WebP. Files get random names; the original name
  * is never used. SVG is not accepted.
  */
 final class SiteImageStore
@@ -28,6 +28,8 @@ final class SiteImageStore
             (string) $file->getRealPath(),
             (int) config('cms.uploads.max_dimension', 2400),
             [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP],
+            // Some apps show no preview for a WebP sharing image.
+            webp: ! str_ends_with($field, 'og_image'),
         );
 
         if ($image === null) {

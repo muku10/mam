@@ -44,8 +44,40 @@ final class SiteContent
                 $visible[$key] = ! ($definition['toggleable'] ?? false) || ! $row instanceof SiteSection || $row->is_visible;
             }
 
-            return ['site' => $site, 'visible' => $visible];
+            return ['site' => $this->nameLinks($site), 'visible' => $visible];
         });
+    }
+
+    /**
+     * Links to a page whose name is edited in the admin always show that name,
+     * so "Fee Structure 2025-26" is changed in one place each year.
+     *
+     * @param  array<string, mixed>  $site
+     * @return array<string, mixed>
+     */
+    private function nameLinks(array $site): array
+    {
+        $names = [];
+
+        foreach ((array) config('cms.pages') as $page) {
+            if (isset($page['named_by'])) {
+                $names[route($page['route'], absolute: false)] = $site[$page['named_by']]['title'];
+            }
+        }
+
+        $rename = function (array $node) use (&$rename, $names): array {
+            if (isset($node['label'], $node['url']) && is_string($node['url']) && isset($names[$node['url']])) {
+                $node['label'] = $names[$node['url']];
+            }
+
+            return array_map(fn (mixed $value): mixed => is_array($value) ? $rename($value) : $value, $node);
+        };
+
+        foreach (['topbar', 'navigation', 'footer'] as $key) {
+            $site[$key] = $rename((array) ($site[$key] ?? []));
+        }
+
+        return $site;
     }
 
     /** @return array<string, mixed> merged content of one section */
@@ -75,7 +107,7 @@ final class SiteContent
      */
     private function cacheKey(): string
     {
-        return self::CACHE_KEY.'.'.md5(serialize([config('site'), config('cms.sections')]));
+        return self::CACHE_KEY.'.'.md5(serialize([config('site'), config('cms.sections'), config('cms.pages')]));
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -103,10 +135,15 @@ final class SiteContent
     public function groups(): array
     {
         $groups = [];
-        /** @var array<string, array{menu: string, label: string, route: string}> $pages */
+        /** @var array<string, array{menu: string, label: string, route: string, named_by?: string}> $pages */
         $pages = config('cms.pages', []);
         foreach ($pages as $key => $page) {
-            $groups[$key] = ['menu' => $page['menu'], 'label' => $page['label'], 'route' => $page['route']];
+            $name = isset($page['named_by']) ? (string) ($this->section($page['named_by'])['title'] ?? '') : '';
+            $groups[$key] = [
+                'menu' => $name !== '' ? $name : $page['menu'],
+                'label' => $name !== '' ? $name.' page' : $page['label'],
+                'route' => $page['route'],
+            ];
         }
         $groups[self::GLOBAL_GROUP] = ['menu' => 'Header & footer', 'label' => 'Header, footer & site-wide', 'route' => null];
 
@@ -293,6 +330,10 @@ final class SiteContent
                     $rules[$contentKey] = [$required, 'string', 'email:rfc', 'max:255'];
                     break;
 
+                case 'slot':
+                    $rules[$contentKey] = ['required', 'string', 'in:'.implode(',', $field['options']), 'distinct'];
+                    break;
+
                 case 'select':
                     $rules[$contentKey] = [$required, 'string', 'in:'.implode(',', array_keys($field['options']))];
                     break;
@@ -322,6 +363,11 @@ final class SiteContent
 
         // Row keys come from the form; uploads use the same key. Order = form order.
         foreach ($rows as $rowKey => $row) {
+            // A table row left completely blank is not kept.
+            if (($field['uses_columns'] ?? false) && trim(implode('', array_filter((array) $row, 'is_scalar'))) === '') {
+                continue;
+            }
+
             $out[] = $this->normalize($field['fields'], $row, $files[$rowKey] ?? null, [], $storeImage, $path.'.'.$rowKey);
         }
 

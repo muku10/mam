@@ -5,7 +5,7 @@
 --}}
 @props(['title', 'image', 'alt' => '', 'crumbs' => [], 'short' => false])
 <section {{ $attributes->class(['page-hero', 'page-hero-short' => $short]) }}>
-  <img src="{{ \App\Support\SiteImage::url($image) }}" alt="{{ $alt }}" fetchpriority="high" />
+  <img src="{{ \App\Support\SiteImage::url($image) }}" alt="{{ $alt }}" fetchpriority="high" data-banner />
   <div class="page-hero-shade"></div>
   <div class="page-hero-copy">
     @if ($crumbs)

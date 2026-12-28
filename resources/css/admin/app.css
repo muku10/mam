@@ -55,6 +55,11 @@
 .admin-subnav[open] .admin-subnav-chevron { transform:rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .admin-subnav-chevron { transition:none; } }
 
+/* Collapsible repeater rows (components/admin/cms-repeater-row). */
+.cms-row-chevron { transition:transform .2s ease; }
+[aria-expanded="true"] > .cms-row-chevron { transform:rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .cms-row-chevron { transition:none; } }
+
 /* Image library dialog. */
 .media-dialog { margin:auto; inset:0; max-height:calc(100vh - 2rem); }
 .media-dialog::backdrop { background:rgb(7 31 61 / .55); backdrop-filter:blur(2px); }

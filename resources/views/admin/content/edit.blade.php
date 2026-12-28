@@ -28,6 +28,9 @@
         };
         $formValues = $restore($definition['fields'], $formValues);
     }
+
+    // Columns of a table with uses_columns, for components/admin/cms-repeater-row.
+    view()->share('cmsColumns', array_filter((array) ($formValues['columns'] ?? []), fn (mixed $column): bool => is_array($column) && isset($column['slot'])));
 @endphp
 
 @section('content')

@@ -5,6 +5,7 @@ use App\Models\Resume;
 use App\Services\Cms\GalleryImageStore;
 use App\Services\Cms\SiteContent;
 use App\Services\Cms\SiteImageStore;
+use App\Support\ImageSanitizer;
 use App\Support\PrivateUpload;
 use App\Support\SiteImage;
 use Illuminate\Support\Facades\Artisan;
@@ -56,26 +57,28 @@ Artisan::command('cms:copy-uploads-to-wasabi {--design-only : Only the design ph
         $target = SiteImage::bucketPath('images/site/'.basename($file));
 
         if ($target !== null) {
-            $files[$target] = $file;
+            $image = ImageSanitizer::reencode($file, 1920, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], webp: true);
+            $files[$target] = $image['bytes'] ?? throw new RuntimeException("$file is not a readable image.");
         }
     }
 
     if (! $this->option('design-only')) {
         foreach ([...$local->allFiles($images->directory()), ...$local->allFiles(GalleryImageStore::DIRECTORY)] as $file) {
-            $files[$file] = $local->path($file);
+            $files[$file] = null;   // read when it is copied
         }
     }
 
     $copied = 0;
 
     try {
-        foreach ($files as $target => $source) {
-            if ($bucket->fileExists($target) && $bucket->checksum($target) === md5_file($source)) {
+        foreach ($files as $target => $bytes) {
+            $bytes ??= (string) $local->get($target);
+
+            if ($bucket->fileExists($target) && $bucket->checksum($target) === md5($bytes)) {
                 continue;
             }
 
-            // A design photo keeps its name when it is replaced, so browsers check again after a day.
-            $bucket->write($target, (string) file_get_contents($source), str_starts_with($target, 'site/') ? ['CacheControl' => 'public, max-age=86400'] : []);
+            $bucket->write($target, $bytes);
             $this->line('Copied '.$target);
             $copied++;
         }

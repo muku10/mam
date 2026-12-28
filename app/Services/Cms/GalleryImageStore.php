@@ -13,7 +13,7 @@ use RuntimeException;
 
 /**
  * Stores Gallery photos on the uploads disk (this server or the bucket): a large copy for the lightbox and
- * a small one for the grid, both re-encoded with random names. They have their
+ * a small one for the grid, both re-encoded as WebP with random names. They have their
  * own folder, because files in the CMS folder are pruned when no page section
  * uses them.
  */
@@ -28,13 +28,13 @@ final class GalleryImageStore
     /** @return array{path: string, thumb_path: string, width: int, height: int} paths relative to /public */
     public function store(UploadedFile $file, string $field): array
     {
-        $image = ImageSanitizer::reencode((string) $file->getRealPath(), (int) config('cms.uploads.max_dimension', 2400), self::TYPES);
+        $image = ImageSanitizer::reencode((string) $file->getRealPath(), (int) config('cms.uploads.max_dimension', 2400), self::TYPES, webp: true);
 
         if ($image === null) {
             throw ValidationException::withMessages([$field => 'This image could not be read. Upload a JPG, PNG or WebP photo.']);
         }
 
-        return $this->save($image['bytes'], $image['extension']);
+        return $this->save($image['bytes']);
     }
 
     /**
@@ -53,7 +53,7 @@ final class GalleryImageStore
             throw ValidationException::withMessages(['existing' => 'The file of this photo is missing.']);
         }
 
-        return $this->save($bytes, strtolower(pathinfo($path, PATHINFO_EXTENSION)));
+        return $this->save(str_ends_with($path, '.webp') ? $bytes : $this->webp($bytes, (int) config('cms.uploads.max_dimension', 2400)));
     }
 
     /** Largest upload accepted: the site's own limit, or PHP's when the server allows less. */
@@ -63,7 +63,7 @@ final class GalleryImageStore
     }
 
     /** @return array{path: string, thumb_path: string, width: int, height: int} */
-    private function save(string $bytes, string $extension): array
+    private function save(string $bytes): array
     {
         $size = getimagesizefromstring($bytes);
 
@@ -72,11 +72,11 @@ final class GalleryImageStore
         }
 
         $disk = SiteImage::disk();
-        $name = Str::uuid()->toString().'.'.$extension;
+        $name = Str::uuid()->toString().'.webp';
         $path = self::DIRECTORY.'/'.$name;
         $thumbPath = self::DIRECTORY.'/thumbs/'.$name;
 
-        $thumb = $this->thumbnail($bytes);
+        $thumb = $this->webp($bytes, self::THUMB_DIMENSION);
 
         if (! $disk->put($path, $bytes)) {
             throw new RuntimeException('The gallery photo could not be stored.');
@@ -91,19 +91,18 @@ final class GalleryImageStore
         return ['path' => 'storage/'.$path, 'thumb_path' => 'storage/'.$thumbPath, 'width' => $size[0], 'height' => $size[1]];
     }
 
-    /** Made from the re-encoded photo, which is already upright. */
-    private function thumbnail(string $bytes): string
+    private function webp(string $bytes, int $maxDimension): string
     {
         $file = (string) tempnam(sys_get_temp_dir(), 'gallery');
 
         try {
             file_put_contents($file, $bytes);
-            $thumb = ImageSanitizer::reencode($file, self::THUMB_DIMENSION, self::TYPES);
+            $image = ImageSanitizer::reencode($file, $maxDimension, self::TYPES, webp: true);
         } finally {
             @unlink($file);
         }
 
-        return $thumb['bytes'] ?? throw new RuntimeException('The gallery thumbnail could not be made.');
+        return $image['bytes'] ?? throw new RuntimeException('The gallery photo could not be converted.');
     }
 
     /** Deletes uploaded files only, never the design photos in images/site. */

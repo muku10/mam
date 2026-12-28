@@ -66,3 +66,12 @@ it('serves a robots.txt', function (): void {
 it('shows the custom 404 page', function (): void {
     $this->get('/does-not-exist')->assertNotFound()->assertSee('Page not found');
 });
+
+it('has a loader that waits for the banner and carries the CSP nonce', function (string $path): void {
+    $response = $this->get($path)->assertOk();
+    preg_match("/'nonce-([A-Za-z0-9]+)'/", (string) $response->headers->get('Content-Security-Policy'), $m);
+    $html = (string) $response->getContent();
+
+    expect(substr_count($html, 'data-banner'))->toBe(1)
+        ->and($html)->toMatch('#<script nonce="'.$m[1].'">[^<]*is-loading#');
+})->with(['/', '/about', '/gallery', '/fee-structure', '/contact']);

@@ -19,9 +19,10 @@ final class ImageSanitizer
 
     /**
      * @param  list<int>  $types  accepted IMAGETYPE_* values
+     * @param  bool  $webp  save as WebP, much smaller at the same quality, instead of the original format
      * @return array{bytes: string, extension: string}|null null when the file is not a readable image of these types
      */
-    public static function reencode(string $path, int $maxDimension, array $types): ?array
+    public static function reencode(string $path, int $maxDimension, array $types, bool $webp = false): ?array
     {
         $info = @getimagesize($path);
 
@@ -41,6 +42,8 @@ final class ImageSanitizer
         if ($type === IMAGETYPE_JPEG) {
             $image = self::upright($image, $path);
         }
+
+        $type = $webp ? IMAGETYPE_WEBP : $type;
 
         ob_start();
         $ok = match ($type) {
